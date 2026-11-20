@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
-import { buildServer } from '../src/server.js';
+import { createTestApp } from './helpers/app.js';
 
 test('GET /health returns ok and allows cross-origin requests', async () => {
-  const server = buildServer();
+  const { server } = createTestApp();
 
   try {
     const response = await server.inject({
@@ -13,7 +13,7 @@ test('GET /health returns ok and allows cross-origin requests', async () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ ok: true });
-    expect(response.headers['access-control-allow-origin']).toBe('*');
+    expect(response.headers['access-control-allow-origin']).toBe('http://localhost:8080');
   } finally {
     await server.close();
   }
