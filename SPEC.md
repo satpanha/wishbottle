@@ -1,11 +1,9 @@
 # Wish Bottle: Spec
 
 ## 1. Product in one paragraph
-
 A user sets a **Vision** (a goal) in free text. AI checks whether it is realistic by the target date and generates a plan of **Missions → Tasks → Activities**. The user can edit everything. Each Vision has one **Bottle**. Every completed **Activity** drops one ball into the bottle, gives XP, grows a daily streak, and opens a short kind reflection moment. The app is for people who feel lost or useless, so the tone is warm and encouraging, never guilt-based. A full bottle can be shared as an achievement. If the user falls behind, AI re-plans the remaining work without punishing them.
 
 ## 2. Naming and hierarchy
-
 ```
 User
  └─ Vision      (= goal, owns exactly one Bottle, user can have many)
@@ -15,18 +13,17 @@ User
 ```
 
 ## 3. Scope
-
 **P0 (the core loop, build first):** register/login, create vision, AI plan (mock first), edit plan, complete activity → ball drop + XP + streak + level, reflection prompt, multiple bottles, profile with XP/level/streak.
 **P1 (after P0 works):** badges, missed-day re-plan, Claude-powered planner, daily reminder notification, share full bottle.
 **Out of scope for v1:** friends, leaderboard, payments, web admin, push notifications from server, undoing a completed activity.
 
 ## 4. Game rules (implement exactly)
-
 - **XP:** +10 per completed activity. +20 bonus when that completion finishes its task (all activities of the task done). +100 bonus when that completion makes the bottle full.
 - **Level:** `level = floor(xp / 100) + 1`. `xpIntoLevel = xp % 100`. `xpForNextLevel = 100`.
 - **Streak:** a day counts when at least one activity was completed that day in the user's timezone (default `Asia/Phnom_Penh`). On completing an activity: if `lastActiveDate` is today, change nothing; if it is yesterday, `currentStreak += 1`; otherwise `currentStreak = 1`. Update `longestStreak` and set `lastActiveDate` to today.
 - **Bottle:** `capacity` = total number of activities in the vision right now. `balls` = number of completed activities. `isFull` = `capacity > 0 && balls >= capacity`. When a vision first becomes full, set `status = 'completed'` and `completedAt`.
 - **Task completion:** a task's `completedAt` is set automatically when all its activities are completed.
+- **Plan edits:** after any create or delete of an activity, task or mission, recompute from the remaining activities. A task is completed (`completedAt` set) only when it has at least one activity and all of them are completed, otherwise `completedAt` is cleared. A vision that becomes full, by completion OR by deleting its incomplete work, becomes `completed` with `completedAt` and stays completed (v1: it is not reopened when activities are added, and its +100 bonus is never awarded again). Plan edits never award XP, badges or streak changes.
 - **Overdue:** a task is overdue when `dueDate < today` and it still has incomplete activities. `overdueTaskCount` is returned on the vision.
 - **Re-plan:** keeps all completed activities and their tasks untouched. Deletes incomplete tasks (and now-empty missions), then asks the planner to generate a fresh plan for the remaining work from today to the target date. If the target date is less than 3 days away, move the target date to today + 7 days. The streak is never reduced by missed days.
 - **Badges** (code → title): `first_ball` "First Ball", `streak_3` "3-Day Streak", `streak_7` "7-Day Streak", `bottle_full` "Bottle Full", `level_5` "Level 5", `reflector` "Reflector" (5 reflections written). Each badge is earned once.
@@ -35,7 +32,6 @@ User
   - Prompts: "What did you just prove to yourself?", "How do you feel right now, compared to before you started?", "What made this step possible today?", "What is one kind thing you can say to yourself?", "What would you tell a friend who just did this?"
 
 ## 5. Data model (SQLite, all ids are UUID strings)
-
 ```
 users        id, email UNIQUE, password_hash, name, timezone DEFAULT 'Asia/Phnom_Penh',
              xp DEFAULT 0, level DEFAULT 1, current_streak DEFAULT 0, longest_streak DEFAULT 0,
@@ -49,15 +45,12 @@ activities   id, task_id, title, estimated_minutes, position, completed_at NULL
 reflections  id, user_id, activity_id, text, created_at
 badges       user_id, code, earned_at   PRIMARY KEY (user_id, code)
 ```
-
 Deleting a parent deletes its children (cascade).
 
 ## 6. API contract
-
 Base: `http://localhost:3000`. JSON only. Auth: `Authorization: Bearer <jwt>` on everything except `/auth/*` and `/health`. Errors: `{ "error": { "code": "string", "message": "string" } }` with HTTP 400 (validation), 401, 404, 409.
 
 ### Types
-
 ```
 User        { id, email, name, timezone, xp, level, xpIntoLevel, xpForNextLevel,
               currentStreak, longestStreak, lastActiveDate|null,
@@ -73,7 +66,6 @@ Vision      VisionSummary + { missions: Mission[] }
 ```
 
 ### Endpoints
-
 ```
 GET    /health                          -> { ok: true }
 POST   /auth/register {email,password(min 8),name}   -> 201 { token, user }
@@ -103,12 +95,10 @@ POST   /activities/:id/reflection {text(1-1000)} -> 201 { id }
 GET    /today -> { date, completedToday, totalToday,
                    items: [{ activity: Activity, task: {id,title}, vision: {id,title,bottleColor} }] }
 ```
-
-`/today` returns incomplete activities whose task `dueDate` is today or earlier, across all active visions, oldest first.
+`/today` returns incomplete activities whose task `dueDate` is today or earlier, across all active visions, oldest first. `completedToday` counts activities completed on the user's local today across ALL of the user's visions, whatever their status, so filling a bottle never makes the day's progress drop. `totalToday = completedToday + items.length`.
 Completing an already completed activity returns 409.
 
 ### CompleteResult
-
 ```
 { activity: Activity,
   xpGained: number,
@@ -121,9 +111,7 @@ Completing an already completed activity returns 409.
 ```
 
 ## 7. AI planner contract
-
-Port (TypeScript), provided to services through the `AI_PLANNER` injection token:
-
+Interface (TypeScript):
 ```
 interface AiPlanner {
   generatePlan(input: PlanInput): Promise<Plan>
@@ -136,11 +124,9 @@ Plan {
           activities: [{ title, estimatedMinutes }] }] }]
 }
 ```
-
-Rules for any planner: 2 to 4 missions; each mission 3 to 7 tasks; each task 2 to 4 activities; at most 60 activities total; each activity 5 to 30 minutes; all dates between `today` and the target date (or suggested date); at most one task per day; warm, concrete, non-judgmental wording. `ClaudePlanner` must request JSON only, validate with zod, retry once on invalid output, then fall back to `MockPlanner`. `MockPlanner` must be deterministic and produce a valid plan from the title and dates alone. The `AI_PLANNER` provider selects `ClaudePlanner` only when `ANTHROPIC_API_KEY` is set, otherwise `MockPlanner`.
+Rules for any planner: 2 to 4 missions; each mission 3 to 7 tasks; each task 2 to 4 activities; at most 60 activities total; each activity 5 to 30 minutes; all dates between `today` and the target date (or suggested date); at most one task per day; warm, concrete, non-judgmental wording. `ClaudePlanner` must request JSON only, validate with zod, retry once on invalid output, then fall back to `MockPlanner`. `MockPlanner` must be deterministic and produce a valid plan from the title and dates alone.
 
 ## 8. Screens (Flutter)
-
 1. **Login / Register**
 2. **Home**: horizontal list of bottles (one per vision, ball count visible) and below it "Today" with today's activities, each with a check button. A streak and level chip at the top.
 3. **Create Vision**: title, description, target date, then a loading state, then **Plan Review** (feasibility score + note, missions/tasks/activities, edit and delete, "Looks good").
