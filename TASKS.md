@@ -3,7 +3,7 @@
 Run one task at a time. Start Codex in the repo root and paste:
 `Read AGENTS.md and SPEC.md, then do task T<n> from TASKS.md only.`
 
-**Universal acceptance (applies to every task, on top of the task's own list):** the architecture rules in AGENTS.md are followed (backend layers + container; Flutter MVVM + DI), the OWASP self-check A01-A10 is in the final report with no failures, no function is over 25 lines, no file over 250 lines, no duplicated logic, and tests pass.
+**Universal acceptance (applies to every task, on top of the task's own list):** the architecture rules in AGENTS.md are followed (backend Nest modules + DI; Flutter MVVM + DI), the OWASP self-check A01-A10 is in the final report with no failures, no function is over 25 lines, no file over 250 lines, no duplicated logic, and tests pass.
 
 | Task | What | Needs | Priority |
 |---|---|---|---|
@@ -29,7 +29,7 @@ Run one task at a time. Start Codex in the repo root and paste:
 **May change:** everything at repo root, `backend/`, `app/`.
 **Do:**
 - `git init` if needed. Add `.gitignore` (node_modules, .env, build, .dart_tool, `*.db`).
-- `backend/`: `package.json`, `tsconfig.json`, `src/server.ts` with Fastify, CORS enabled, `GET /health` returning `{ ok: true }`. Scripts: `dev`, `build`, `test`. One vitest test for `/health`.
+- `backend/`: `package.json`, `tsconfig.json`, `src/main.ts` bootstrapping Nest with the Fastify adapter and CORS, `src/app.module.ts`, and `src/health.controller.ts` returning `{ ok: true }` from `GET /health`. Scripts: `dev`, `build`, `test`. One vitest test in `backend/test/health.test.ts` for `/health`.
 - `app/`: run `flutter create --org com.wishbottle --project-name wish_bottle app`. Remove the demo counter code but keep it compiling.
 - Add `backend/.env.example` with `PORT`, `JWT_SECRET`, `ANTHROPIC_API_KEY`, `DATABASE_FILE`.
 **Acceptance:** `cd backend && npm test` passes; `npm run dev` serves `/health`; `cd app && flutter analyze` has no errors.
@@ -38,15 +38,15 @@ Run one task at a time. Start Codex in the repo root and paste:
 **Goal:** users can register and log in.
 **May change:** `backend/`.
 **Do:**
-- `src/db.ts`: open SQLite from `DATABASE_FILE`, run `schema.sql` containing ALL tables from SPEC section 5 (create them all now).
-- `src/auth/`: register, login (bcryptjs, JWT via `@fastify/jwt`), an `authenticate` hook that sets `request.user.id`.
+- `backend/src/db.ts`: open SQLite from `DATABASE_FILE`, run `backend/schema.sql` containing ALL tables from SPEC section 5 (create them all now). `backend/src/database/database.module.ts` owns the database provider and shutdown.
+- `backend/src/modules/auth/`: register and login with bcryptjs and Nest JwtModule. `backend/src/common/jwt-auth.guard.ts` sets `request.user.id`; register it globally in `backend/src/app.module.ts`.
 - `GET /me` and `PATCH /me` returning the `User` type (badges empty for now, `xpIntoLevel` and `xpForNextLevel` computed).
 - zod validation; errors in the contract's format; duplicate email returns 409.
 **Acceptance:** tests cover register, duplicate email, login success, wrong password (401), `/me` with and without token. All pass.
 
 ## T2: Backend: visions, plan CRUD, MockPlanner
 **Goal:** create a vision and get a saved, editable plan.
-**May change:** `backend/src/visions/`, `backend/src/planner/`, `backend/src/server.ts`, tests.
+**May change:** `backend/src/modules/visions/`, `backend/src/modules/planner/`, `backend/src/modules/activities/`, `backend/src/app.module.ts`, `backend/test/`.
 **Do:**
 - `AiPlanner` interface and `MockPlanner` exactly per SPEC section 7 (deterministic, obeys all planner rules, caps at 60 activities, one task per day).
 - Endpoints: `POST/GET /visions`, `GET/PATCH/DELETE /visions/:id`, mission/task/activity CRUD from the contract. Users can only access their own data (404 otherwise).
@@ -57,7 +57,7 @@ Run one task at a time. Start Codex in the repo root and paste:
 **Goal:** bring the existing T0-T2 backend in line with AGENTS.md WITHOUT changing behavior or the API contract.
 **May change:** `backend/` only.
 **Do:**
-1. Restructure into the layout in AGENTS.md: `app.ts` (`buildApp(container)`), `container.ts` (composition root), `config.ts` (zod-validated env, fail fast on a JWT_SECRET shorter than 32 chars), `shared/`, `plugins/`, and `modules/<feature>/` with routes, service, repository, schemas, mapper. Move `server.ts` logic accordingly; `index.ts` only starts the server.
+1. Use the Nest layout in AGENTS.md: `backend/src/main.ts` for bootstrap; `backend/src/app.module.ts` for feature imports and global guards/filter/interceptor; `backend/src/config.ts` and `backend/src/config/config.module.ts` for zod-validated env and APP_CONFIG; `backend/src/database/` for DATABASE, shutdown and the transaction runner; `backend/src/common/` for tokens, guards, pipes and decorators; `backend/src/shared/` for reusable helpers; and `backend/src/modules/<feature>/` with module, controller, service, repository, schemas and mapper. Retain `backend/src/plugins/security.ts` as the logger helper and `backend/test/helpers/app.ts` as the Nest testing bootstrap. Fail fast on a JWT_SECRET shorter than 32 chars.
 2. Remove duplication: one ownership helper used by every `:id` route (returns 404 when the row is not the user's), one central error handler and `AppError`, one mapper per entity, shared date helpers, constants file. Split any function over 25 lines and any file over 200 lines.
 3. Security fixes (AGENTS.md A01-A10): parameterized SQL only (remove any string-built SQL); zod `.strict()` on every body, param and query; helmet; CORS allowlist from env; global rate limit plus a stricter one on `/auth/*`; bcrypt cost 12 (config-driven lower value in tests); JWT with expiry; generic login errors; never return `password_hash`; no stack traces in responses; logger redacts passwords, tokens and `Authorization`; body limit 100 KB; length limits (title 200, description 2000); `targetDate` must be a valid date not before today.
 4. Add tests: every protected route returns 401 without a token; every `:id` route returns 404 for another user's data; unknown fields return 400; injection-looking strings (`'; DROP TABLE users;--`) are stored as plain text; the login rate limit triggers.
@@ -67,21 +67,21 @@ Run one task at a time. Start Codex in the repo root and paste:
 
 ## T3: Backend: complete activity and game rules
 **Goal:** the core loop works end to end on the server.
-**May change:** `backend/src/modules/` (game, activities, today), `backend/src/container.ts`, `backend/src/app.ts`, tests.
+**May change:** `backend/src/modules/game/`, `backend/src/modules/activities/`, `backend/src/modules/today/`, `backend/src/modules/users/` (progress persistence), `backend/src/app.module.ts`, `backend/src/common/common.module.ts`, `backend/src/common/tokens.ts`, `backend/src/database/`, `backend/src/shared/`, `backend/test/`.
 **Do:**
-- Pure functions in `modules/game/` for XP, level, streak (given `lastActiveDate`, today, timezone), task completion and bottle state. No database inside them.
-- `POST /activities/:id/complete`, `POST /activities/:id/reflection`, `GET /today`, returning exactly the contract shapes. Run the completion in one DB transaction.
-- Random encouragement and prompt from the lists in SPEC section 4.
+- Pure functions in `backend/src/modules/game/` for XP, level, streak (given `lastActiveDate`, today, timezone), task completion and bottle state. No database inside them.
+- `POST /activities/:id/complete` and `POST /activities/:id/reflection` use the completion controller, service, repository and schemas in `backend/src/modules/activities/`; `GET /today` uses the module, controller, service, repository, mapper and schemas in `backend/src/modules/today/`. Return exactly the contract shapes. Run completion through TRANSACTION_RUNNER from `backend/src/database/transaction-runner.ts` in one DB transaction.
+- Random encouragement and prompt from the lists in SPEC section 4, using the injected RANDOM provider in `backend/src/common/common.module.ts` and constants in `backend/src/shared/constants.ts`. Wire feature imports in `backend/src/app.module.ts`; persist user progress through `backend/src/modules/users/`.
 **Acceptance:** unit tests for: +10 XP, task bonus +20, bottle-full bonus +100 and `justFilled`, level up at 100 XP, streak (same day, next day, gap), 409 on double completion, `/today` ordering and counts. All pass.
 
 ## T4: Backend: badges, replan, ClaudePlanner, share
 **Goal:** the P1 server features.
-**May change:** `backend/src/modules/` (badges, planner, visions, game), `backend/src/container.ts`, tests.
+**May change:** `backend/src/modules/activities/`, `backend/src/modules/users/`, `backend/src/modules/planner/`, `backend/src/modules/visions/`, `backend/src/modules/game/`, `backend/src/config.ts`, `backend/src/config/config.module.ts`, `backend/src/app.module.ts`, `backend/src/shared/constants.ts`, `backend/test/`.
 **Do:**
-- Badge awarding inside the completion transaction, returned in `newBadges` and in `/me`. Add the `reflector` check on reflection save.
-- `POST /visions/:id/replan` per SPEC section 4 (keeps completed work, regenerates the rest).
-- `ClaudePlanner` using the Anthropic SDK, only active when `ANTHROPIC_API_KEY` is set. Model name from env `ANTHROPIC_MODEL`. JSON-only output, zod validation, one retry, then fall back to `MockPlanner`. Never crash the request if the AI fails.
-- `GET /visions/:id/share`.
+- Badge awarding inside the completion transaction in `backend/src/modules/activities/`, returned in `newBadges` and in `/me`. Keep badge persistence and user mapping in `backend/src/modules/users/`, with pure badge rules in `backend/src/modules/game/`. Add the `reflector` check on reflection save.
+- `POST /visions/:id/replan` in the controller/service/repository layers of `backend/src/modules/visions/`, per SPEC section 4 (keeps completed work, regenerates the rest).
+- `ClaudePlanner` in `backend/src/modules/planner/` using the Anthropic SDK, only active when `ANTHROPIC_API_KEY` is set. Validate ANTHROPIC_API_KEY and ANTHROPIC_MODEL configuration in `backend/src/config.ts`; inject APP_CONFIG into the AI_PLANNER factory in `backend/src/modules/planner/planner.module.ts`. JSON-only output, zod validation, one retry, then fall back to `MockPlanner`. Never crash the request if the AI fails.
+- `GET /visions/:id/share` in `backend/src/modules/visions/`. Update feature provider exports/imports in their Nest modules and `backend/src/app.module.ts` as needed.
 **Acceptance:** tests (using a fake planner, never the real API) cover each badge, replan keeping completed activities and moving dates to the future, target-date rule, and the planner fallback. All pass.
 
 ## T5: App: scaffold, API client, login/register
@@ -148,7 +148,7 @@ Run one task at a time. Start Codex in the repo root and paste:
 ```
 Do not change any files. Review the changes for task T<n> as a strict reviewer, using AGENTS.md and SPEC.md.
 1. OWASP A01-A10: pass or fail for each, with file:line evidence.
-2. Architecture: layer violations and dependency injection (backend container; Flutter providers and MVVM).
+2. Architecture: layer violations and dependency injection (backend Nest modules and providers; Flutter providers and MVVM).
 3. Code quality: functions over 25 lines, files over 200 lines, duplicated blocks, dead code.
 4. Contract: any mismatch with SPEC.md.
 List findings by severity (Critical, High, Medium, Low), each with a suggested fix. Do not fix them.
