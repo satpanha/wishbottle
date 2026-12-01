@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { AI_PLANNER, CLOCK, ID_GENERATOR } from '../../common/tokens.js';
 import { DEFAULTS } from '../../shared/constants.js';
 import { todayInTimezone, type Clock } from '../../shared/dates.js';
+import { AppError, ERROR_CODES } from '../../shared/errors.js';
 import { OwnershipService } from '../../shared/ownership.service.js';
 import type { AiPlanner, PlanInput } from '../planner/ai-planner.js';
 import { validatePlan } from '../planner/planner.schemas.js';
@@ -25,6 +26,12 @@ export class VisionsService {
 
   private today(userId: string) { return todayInTimezone(this.users.get(userId).timezone, this.clock()); }
 
+  private requireCurrentTargetDate(targetDate: string, today: string) {
+    if (targetDate < today) {
+      throw new AppError(400, ERROR_CODES.validation, 'Target date must be today or later.');
+    }
+  }
+
   private summary(row: VisionRow, today: string) {
     return toSummary(row, this.repository.counts(row.id), this.repository.overdue(row.id, today));
   }
@@ -46,6 +53,7 @@ export class VisionsService {
       ...input, description: input.description ?? '',
       timezone: this.users.get(userId).timezone, today: this.today(userId)
     };
+    this.requireCurrentTargetDate(input.targetDate, planInput.today);
     const plan = validatePlan(await this.planner.generatePlan(planInput), planInput);
     const id = this.id();
     const row: VisionRow = {
@@ -60,6 +68,7 @@ export class VisionsService {
 
   update(userId: string, id: string, input: VisionPatch) {
     this.ownership.requireOwned('visions', userId, id);
+    if (input.targetDate !== undefined) this.requireCurrentTargetDate(input.targetDate, this.today(userId));
     this.repository.update(id, input);
     return this.get(userId, id);
   }
