@@ -1,13 +1,18 @@
-import type { OwnershipService } from '../../shared/ownership.service.js';
-import type { ActivitiesRepository } from '../activities/activities.repository.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { ID_GENERATOR } from '../../common/tokens.js';
+import { OwnershipService } from '../../shared/ownership.service.js';
+import { ActivitiesRepository } from '../activities/activities.repository.js';
 import { toMission, toTask } from './visions.mapper.js';
-import type { PlanRepository } from './plan.repository.js';
+import { PlanRepository } from './plan.repository.js';
 import type { MissionPatch, TaskInput, TaskPatch } from './visions.schemas.js';
 
+@Injectable()
 export class PlanService {
   constructor(
-    private readonly repository: PlanRepository, private readonly activities: ActivitiesRepository,
-    private readonly ownership: OwnershipService, private readonly id: () => string,
+    @Inject(PlanRepository) private readonly repository: PlanRepository,
+    @Inject(ActivitiesRepository) private readonly activities: ActivitiesRepository,
+    @Inject(OwnershipService) private readonly ownership: OwnershipService,
+    @Inject(ID_GENERATOR) private readonly id: () => string,
   ) { }
 
   private task(id: string) {

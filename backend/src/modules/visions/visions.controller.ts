@@ -1,0 +1,30 @@
+import { Body, Controller, Delete, Get, HttpCode, Patch, Post } from '@nestjs/common';
+import { CurrentUser } from '../../common/current-user.decorator.js';
+import { ValidatedId, type IdParams } from '../../common/id.decorator.js';
+import { ZodValidationPipe } from '../../common/zod-validation.pipe.js';
+import { createVision, patchVision, type VisionInput, type VisionPatch } from './visions.schemas.js';
+import { VisionsService } from './visions.service.js';
+
+@Controller('visions')
+export class VisionsController {
+  constructor(private readonly visions: VisionsService) { }
+
+  @Post()
+  create(@CurrentUser() user: string, @Body(new ZodValidationPipe(createVision)) input: VisionInput) {
+    return this.visions.create(user, input);
+  }
+
+  @Get()
+  list(@CurrentUser() user: string) { return this.visions.list(user); }
+
+  @Get(':id')
+  get(@CurrentUser() user: string, @ValidatedId() params: IdParams) { return this.visions.get(user, params.id); }
+
+  @Patch(':id')
+  update(@CurrentUser() user: string, @ValidatedId() params: IdParams,
+    @Body(new ZodValidationPipe(patchVision)) input: VisionPatch) { return this.visions.update(user, params.id, input); }
+
+  @Delete(':id')
+  @HttpCode(204)
+  remove(@CurrentUser() user: string, @ValidatedId() params: IdParams) { this.visions.remove(user, params.id); }
+}

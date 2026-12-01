@@ -1,3 +1,5 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { DATABASE } from '../common/tokens.js';
 import type Database from 'better-sqlite3';
 
 const queries = {
@@ -13,8 +15,9 @@ const queries = {
 
 export type OwnedEntity = keyof typeof queries;
 
+@Injectable()
 export class OwnershipRepository {
-  constructor(private readonly db: Database.Database) { }
+  constructor(@Inject(DATABASE) private readonly db: Database.Database) { }
 
   exists(entity: OwnedEntity, userId: string, id: string) {
     return this.db.prepare(queries[entity]).get(id, userId) !== undefined;

@@ -1,9 +1,11 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { BCRYPT_COST, CLOCK, ID_GENERATOR } from '../../common/tokens.js';
 import { createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import type { Clock } from '../../shared/dates.js';
 import { AppError, ERROR_CODES } from '../../shared/errors.js';
-import type { UsersRepository } from '../users/users.repository.js';
-import type { UsersService } from '../users/users.service.js';
+import { UsersRepository } from '../users/users.repository.js';
+import { UsersService } from '../users/users.service.js';
 import { toUser } from '../users/users.mapper.js';
 import type { LoginInput, RegisterInput } from './auth.schemas.js';
 
@@ -12,10 +14,14 @@ function passwordInput(password: string) {
   return createHash('sha256').update(password).digest('base64');
 }
 
+@Injectable()
 export class AuthService {
   constructor(
-    private readonly repository: UsersRepository, private readonly users: UsersService,
-    private readonly clock: Clock, private readonly id: () => string, private readonly cost: number,
+    @Inject(UsersRepository) private readonly repository: UsersRepository,
+    @Inject(UsersService) private readonly users: UsersService,
+    @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(ID_GENERATOR) private readonly id: () => string,
+    @Inject(BCRYPT_COST) private readonly cost: number,
   ) { }
 
   async register(input: RegisterInput) {

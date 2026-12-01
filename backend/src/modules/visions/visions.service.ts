@@ -1,20 +1,26 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { AI_PLANNER, CLOCK, ID_GENERATOR } from '../../common/tokens.js';
 import { DEFAULTS } from '../../shared/constants.js';
 import { todayInTimezone, type Clock } from '../../shared/dates.js';
-import type { OwnershipService } from '../../shared/ownership.service.js';
+import { OwnershipService } from '../../shared/ownership.service.js';
 import type { AiPlanner, PlanInput } from '../planner/ai-planner.js';
 import { validatePlan } from '../planner/planner.schemas.js';
-import type { UsersService } from '../users/users.service.js';
+import { UsersService } from '../users/users.service.js';
 import { preparePlan } from './plan.prepare.js';
 import { toMission, toSummary } from './visions.mapper.js';
-import type { VisionsRepository } from './visions.repository.js';
+import { VisionsRepository } from './visions.repository.js';
 import type { VisionRow } from './visions.rows.js';
 import type { VisionInput, VisionPatch } from './visions.schemas.js';
 
+@Injectable()
 export class VisionsService {
   constructor(
-    private readonly repository: VisionsRepository, private readonly ownership: OwnershipService,
-    private readonly users: UsersService, private readonly planner: AiPlanner,
-    private readonly clock: Clock, private readonly id: () => string,
+    @Inject(VisionsRepository) private readonly repository: VisionsRepository,
+    @Inject(OwnershipService) private readonly ownership: OwnershipService,
+    @Inject(UsersService) private readonly users: UsersService,
+    @Inject(AI_PLANNER) private readonly planner: AiPlanner,
+    @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(ID_GENERATOR) private readonly id: () => string,
   ) { }
 
   private today(userId: string) { return todayInTimezone(this.users.get(userId).timezone, this.clock()); }

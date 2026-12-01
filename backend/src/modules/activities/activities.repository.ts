@@ -1,9 +1,15 @@
+import type { TransactionRunner } from '../../database/transaction-runner.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { DATABASE, TRANSACTION_RUNNER } from '../../common/tokens.js';
 import type Database from 'better-sqlite3';
-import type { PlanRepository } from '../visions/plan.repository.js';
+import { PlanRepository } from '../visions/plan.repository.js';
 import type { ActivityPatch, ActivityRow } from './activities.schemas.js';
 
+@Injectable()
 export class ActivitiesRepository {
-  constructor(private readonly db: Database.Database, private readonly plan: PlanRepository) { }
+  constructor(
+    @Inject(TRANSACTION_RUNNER) private readonly transactions: TransactionRunner,@Inject(DATABASE) private readonly db: Database.Database,
+    @Inject(PlanRepository) private readonly plan: PlanRepository) { }
 
   listForVision(visionId: string) {
     return this.db.prepare(`SELECT a.* FROM activities a JOIN tasks t ON t.id = a.task_id
@@ -27,7 +33,7 @@ export class ActivitiesRepository {
   }
 
   create(row: ActivityRow) {
-    this.db.transaction(() => { this.insert(row); this.plan.reopenTask(row.task_id); })();
+    this.transactions.run(() => { this.insert(row); this.plan.reopenTask(row.task_id); });
   }
 
   update(id: string, input: ActivityPatch) {

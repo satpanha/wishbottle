@@ -35,7 +35,8 @@ export function unreachableFiles(files: string[], entry: string) {
     if (seen.has(file)) return;
     seen.add(file);
     for (const node of source(file).statements) {
-      if (!ts.isImportDeclaration(node) || !ts.isStringLiteral(node.moduleSpecifier)) continue;
+      if (!(ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) || !node.moduleSpecifier
+        || !ts.isStringLiteral(node.moduleSpecifier)) continue;
       if (!node.moduleSpecifier.text.startsWith('.')) continue;
       follow(resolve(dirname(file), node.moduleSpecifier.text.replace(/\.js$/, '.ts')));
     }
@@ -83,10 +84,9 @@ export function unusedExports(files: string[], tests: string[]) {
 function importViolatesLayer(file: string, node: ts.ImportDeclaration) {
   if (!ts.isStringLiteral(node.moduleSpecifier)) return false;
   const dependency = node.moduleSpecifier.text;
-  if (file.endsWith('.routes.ts')) return /repository|\/db\.js/.test(dependency);
-  if (file.endsWith('.service.ts')) return /fastify|better-sqlite3|\/db\.js/.test(dependency)
-    || /repository/.test(dependency) && !node.importClause?.isTypeOnly;
-  if (file.endsWith('.repository.ts')) return /fastify|service|mapper|shared\/errors/.test(dependency);
+  if (file.endsWith('.controller.ts')) return /repository|\/db\.js/.test(dependency);
+  if (file.endsWith('.service.ts')) return /fastify|better-sqlite3|\/db\.js|@nestjs\/(?:core|platform)/.test(dependency);
+  if (file.endsWith('.repository.ts')) return /fastify|\/[^/]*\.service|mapper|shared\/errors/.test(dependency);
   return false;
 }
 
@@ -94,9 +94,12 @@ function invalidNode(file: string, node: ts.Node) {
   if (node.kind === ts.SyntaxKind.AnyKeyword) return 'explicit any';
   if (ts.isImportDeclaration(node) && importViolatesLayer(file, node)) return 'layer dependency';
   if (ts.isNewExpression(node) && /(?:Repository|Service|Planner)$/.test(node.expression.getText())
-    && !file.endsWith('/container.ts')) return 'construction outside container';
+    && (!/Planner$/.test(node.expression.getText()) || !file.endsWith('/planner.module.ts')))
+    return 'manual service or repository construction';
   if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
     && node.expression.name.text === 'prepare' && node.arguments.some(ts.isTemplateExpression)) return 'dynamic SQL';
+  if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
+    && ['prepare', 'exec'].includes(node.expression.name.text) && file.endsWith('.service.ts')) return 'SQL inside service';
   if (ts.isPropertyAccessExpression(node) && node.getText() === 'process.env'
     && !file.endsWith('/config.ts')) return 'environment read outside config';
   return undefined;

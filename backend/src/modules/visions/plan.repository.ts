@@ -1,9 +1,12 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { DATABASE } from '../../common/tokens.js';
 import type Database from 'better-sqlite3';
 import type { MissionRow, TaskRow } from './visions.rows.js';
 import type { MissionPatch, TaskPatch } from './visions.schemas.js';
 
+@Injectable()
 export class PlanRepository {
-  constructor(private readonly db: Database.Database) { }
+  constructor(@Inject(DATABASE) private readonly db: Database.Database) { }
 
   missionsForVision(visionId: string) {
     return this.db.prepare('SELECT * FROM missions WHERE vision_id = ? ORDER BY position, id')

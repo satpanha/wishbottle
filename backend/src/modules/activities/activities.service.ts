@@ -1,13 +1,17 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { ID_GENERATOR } from '../../common/tokens.js';
 import { DEFAULTS } from '../../shared/constants.js';
-import type { OwnershipService } from '../../shared/ownership.service.js';
+import { OwnershipService } from '../../shared/ownership.service.js';
 import { toActivity } from './activities.mapper.js';
-import type { ActivitiesRepository } from './activities.repository.js';
+import { ActivitiesRepository } from './activities.repository.js';
 import type { ActivityInput, ActivityPatch } from './activities.schemas.js';
 
+@Injectable()
 export class ActivitiesService {
   constructor(
-    private readonly repository: ActivitiesRepository, private readonly ownership: OwnershipService,
-    private readonly id: () => string,
+    @Inject(ActivitiesRepository) private readonly repository: ActivitiesRepository,
+    @Inject(OwnershipService) private readonly ownership: OwnershipService,
+    @Inject(ID_GENERATOR) private readonly id: () => string,
   ) { }
 
   add(userId: string, taskId: string, input: ActivityInput) {

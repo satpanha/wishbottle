@@ -8,7 +8,7 @@ test.each([
   { ...visionInput, title: '' }, { ...visionInput, targetDate: '2026-02-30' },
   { ...visionInput, targetDate: '2026-1-01' }, { title: 'Missing date' },
   { ...visionInput, status: 'completed' },
-])('rejects invalid creation input without running the planner', async (payload) => {
+])('rejects invalid creation input without running the planner (case %#)', async (payload) => {
   const response = await fixture.server.inject({ method: 'POST', url: '/visions', headers: fixture.owner.headers, payload });
   expect(response.statusCode).toBe(400);
   expect(response.json().error.code).toBe('VALIDATION_ERROR');
@@ -69,7 +69,7 @@ test('treats SQL-like text as data', async () => {
 });
 
 test.each([{ ...visionInput, title: 'a'.repeat(201) }, { ...visionInput, description: 'a'.repeat(2001) }])(
-  'enforces input size limits', async (payload) => {
+  'enforces input size limits (case %#)', async (payload) => {
     const response = await fixture.server.inject({ method: 'POST', url: '/visions', headers: fixture.owner.headers, payload });
     expect(response.statusCode).toBe(400);
     expect(fixture.count('visions')).toBe(0);

@@ -1,13 +1,19 @@
+import type { TransactionRunner } from '../../database/transaction-runner.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { DATABASE, TRANSACTION_RUNNER } from '../../common/tokens.js';
 import type Database from 'better-sqlite3';
-import type { ActivitiesRepository } from '../activities/activities.repository.js';
-import type { PlanRepository } from './plan.repository.js';
+import { ActivitiesRepository } from '../activities/activities.repository.js';
+import { PlanRepository } from './plan.repository.js';
 import type { PlanRows, VisionRow } from './visions.rows.js';
 import type { VisionPatch } from './visions.schemas.js';
 
+@Injectable()
 export class VisionsRepository {
   constructor(
-    private readonly db: Database.Database, private readonly plan: PlanRepository,
-    private readonly activities: ActivitiesRepository,
+    @Inject(TRANSACTION_RUNNER) private readonly transactions: TransactionRunner,
+    @Inject(DATABASE) private readonly db: Database.Database,
+    @Inject(PlanRepository) private readonly plan: PlanRepository,
+    @Inject(ActivitiesRepository) private readonly activities: ActivitiesRepository,
   ) { }
 
   list(userId: string) {
@@ -38,7 +44,7 @@ export class VisionsRepository {
   }
 
   create(row: VisionRow, rows: PlanRows) {
-    this.db.transaction(() => {
+    this.transactions.run(() => {
       this.db.prepare(`INSERT INTO visions (id, user_id, title, description, target_date, status,
         feasibility_score, feasibility_note, suggested_target_date, bottle_color, completed_at, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
@@ -47,7 +53,7 @@ export class VisionsRepository {
       rows.missions.forEach((mission) => this.plan.insertMission(mission));
       rows.tasks.forEach((task) => this.plan.insertTask(task));
       rows.activities.forEach((activity) => this.activities.insert(activity));
-    })();
+    });
   }
 
   update(id: string, input: VisionPatch) {

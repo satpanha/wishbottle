@@ -4,6 +4,8 @@ import type { PlanInput } from '../../src/modules/planner/ai-planner.js';
 import { MockPlanner } from '../../src/modules/planner/mock-planner.js';
 import type { Vision } from '../../src/modules/visions/visions.schemas.js';
 import { createTestApp } from './app.js';
+import type { Clock } from '../../src/shared/dates.js';
+import type { MessagePicker } from '../../src/shared/random.js';
 import { countRows } from './database.js';
 
 export const now = '2026-11-20T12:00:00.000Z';
@@ -21,7 +23,7 @@ function testPlanner() {
   return { generatePlan: vi.fn((input: PlanInput) => mock.generatePlan(input)) };
 }
 
-export function visionFixture() {
+export function visionFixture(options: { clock?: Clock; pick?: MessagePicker; } = {}) {
   let context: ReturnType<typeof createTestApp>;
   let planner: ReturnType<typeof testPlanner>;
   let owner: Account;
@@ -34,7 +36,7 @@ export function visionFixture() {
   }
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(now));
-    planner = testPlanner(); context = createTestApp({ planner }); await context.server.ready();
+    planner = testPlanner(); context = createTestApp({ ...options, planner }); await context.server.ready();
     owner = account(); other = account();
   });
   afterEach(async () => { await context.server.close(); vi.useRealTimers(); });

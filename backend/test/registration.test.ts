@@ -45,7 +45,7 @@ test.each([
   { ...credentials, name: '  ' },
   { email: credentials.email, name: 'Alex' },
   { ...credentials, xp: 1000 },
-])('validates registration bodies', async (payload) => {
+])('validates registration bodies (case %#)', async (payload) => {
   const response = await fixture.server.inject({ method: 'POST', url: '/auth/register', payload });
 
   expect(response.statusCode).toBe(400);

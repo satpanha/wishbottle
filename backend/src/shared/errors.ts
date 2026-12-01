@@ -1,7 +1,7 @@
 export const ERROR_CODES = {
   validation: 'VALIDATION_ERROR', unauthorized: 'UNAUTHORIZED', notFound: 'NOT_FOUND',
   duplicateEmail: 'EMAIL_EXISTS', credentials: 'INVALID_CREDENTIALS',
-  internal: 'INTERNAL_ERROR', rateLimit: 'RATE_LIMITED',
+  alreadyCompleted: 'ALREADY_COMPLETED', internal: 'INTERNAL_ERROR', rateLimit: 'RATE_LIMITED',
 } as const;
 
 export class AppError extends Error {
