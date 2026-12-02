@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -5,7 +6,7 @@ import 'package:dio/dio.dart';
 
 class StubAdapter implements HttpClientAdapter {
   StubAdapter(this.respond);
-  final ResponseBody Function(RequestOptions) respond;
+  final FutureOr<ResponseBody> Function(RequestOptions) respond;
   final List<RequestOptions> requests = [];
 
   @override

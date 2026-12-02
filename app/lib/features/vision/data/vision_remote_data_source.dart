@@ -1,6 +1,8 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/json.dart';
 import '../../../core/utils/constants.dart';
+import '../../complete/domain/complete_result.dart';
+import '../../complete/domain/reflection_result.dart';
 import '../domain/plan_entry.dart';
 import '../domain/vision.dart';
 import '../domain/vision_draft.dart';
@@ -25,6 +27,17 @@ class VisionRemoteDataSource {
   }
 
   Future<void> delete(PlanEntry entry) => client.delete(_path(entry));
+
+  Future<CompleteResult> complete(String activityId) async => CompleteResult.fromJson(
+    await client.post('/activities/${Uri.encodeComponent(activityId)}/complete', {}),
+  );
+
+  Future<ReflectionResult> reflect(String activityId, String text) async =>
+      ReflectionResult.fromJson(
+        await client.post('/activities/${Uri.encodeComponent(activityId)}/reflection', {
+          'text': text,
+        }),
+      );
 
   String _path(PlanEntry entry) => '/${entry.kind.name}/${Uri.encodeComponent(entry.id)}';
 

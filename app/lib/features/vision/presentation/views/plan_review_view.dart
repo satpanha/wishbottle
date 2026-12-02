@@ -9,13 +9,28 @@ import '../../domain/plan_entry.dart';
 import '../vision_state.dart';
 import '../widgets/plan_entry_actions.dart';
 import '../widgets/plan_tree.dart';
+import 'vision_detail_view.dart';
 
-class PlanReviewView extends ConsumerWidget {
+class PlanReviewView extends ConsumerStatefulWidget {
   const PlanReviewView({super.key, required this.visionId});
   final String visionId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PlanReviewView> createState() => _PlanReviewViewState();
+}
+
+class _PlanReviewViewState extends ConsumerState<PlanReviewView> {
+  bool _leaving = false;
+  String get visionId => widget.visionId;
+
+  void _accept() {
+    if (_leaving) return;
+    setState(() => _leaving = true);
+    context.go('/');
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(visionStateProvider(visionId));
     return Scaffold(
       appBar: AppBar(
@@ -61,11 +76,22 @@ class PlanReviewView extends ConsumerWidget {
       ),
       _feasibility(context, vision),
       Text('${vision.bottle.balls} / ${vision.bottle.capacity} balls'),
+      _detailButton(context, state.isBusy),
       PlanTree(missions: vision.missions, visionId: visionId),
       const SizedBox(height: 24),
-      PrimaryButton(label: 'Looks good', onPressed: state.isLoading ? null : () => context.go('/')),
+      PrimaryButton(label: 'Looks good', onPressed: state.isLoading || _leaving ? null : _accept),
     ];
   }
+
+  Widget _detailButton(BuildContext context, bool busy) => TextButton.icon(
+    onPressed: busy
+        ? null
+        : () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => VisionDetailView(visionId: visionId))),
+    icon: const Icon(Icons.auto_awesome_outlined),
+    label: const Text('View bottle'),
+  );
 
   Widget _feasibility(BuildContext context, Vision vision) => Card(
     child: Padding(

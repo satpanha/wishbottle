@@ -66,8 +66,10 @@ class _CreateVisionViewState extends ConsumerState<CreateVisionView> {
       controllers: _fields,
       enabled: !state.isLoading,
       dateLabel: 'Target date (YYYY-MM-DD)',
+      dateError: state.dateError,
     ),
-    if (state.error != null) Text(state.error!, semanticsLabel: state.error),
+    if (state.error != null && state.dateError == null)
+      Text(state.error!, semanticsLabel: state.error),
     if (state.isLoading) const Text('Making a kind, practical plan for you…'),
     PrimaryButton(label: 'Make my plan', isLoading: state.isLoading, onPressed: _submit),
   ];

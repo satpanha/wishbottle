@@ -1,0 +1,141 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/di/providers.dart';
+import '../../../../widgets/ball_drop_bottle.dart';
+import '../../../complete/domain/complete_result.dart';
+import '../../../complete/domain/constants.dart';
+import '../../../complete/presentation/widgets/reflection_sheet.dart';
+import '../vision_state.dart';
+import '../widgets/completable_plan.dart';
+
+class VisionDetailView extends ConsumerStatefulWidget {
+  const VisionDetailView({super.key, required this.visionId});
+  final String visionId;
+
+  @override
+  ConsumerState<VisionDetailView> createState() => _VisionDetailViewState();
+}
+
+class _VisionDetailViewState extends ConsumerState<VisionDetailView>
+    with SingleTickerProviderStateMixin {
+  late final _drop = AnimationController(vsync: this, duration: ballDropDuration, value: 1);
+  final _scroll = ScrollController();
+  String get _id => widget.visionId;
+
+  @override
+  void dispose() {
+    _drop.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(visionStateProvider(_id));
+    _listen();
+    return PopScope(
+      canPop: !state.isBusy,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Vision detail')),
+        body: SafeArea(child: _body(state)),
+      ),
+    );
+  }
+
+  void _listen() {
+    ref.listen(visionStateProvider(_id), (before, after) {
+      if (after.completion != null && before?.completion != after.completion) {
+        _present(after.completion!, after.celebration);
+      }
+    });
+  }
+
+  Widget _body(VisionState state) => Column(
+    children: [
+      if (state.isLoading) const LinearProgressIndicator(semanticsLabel: 'Loading vision'),
+      if (state.error != null) _error(state),
+      Expanded(
+        child: ListView(
+          controller: _scroll,
+          padding: const EdgeInsets.all(24),
+          children: [if (state.vision != null) ..._content(state)],
+        ),
+      ),
+    ],
+  );
+
+  Widget _error(VisionState state) => Column(
+    children: [
+      Text(state.error!),
+      TextButton(
+        onPressed: state.isBusy ? null : ref.read(visionViewModelProvider(_id)).load,
+        child: const Text('Reload vision'),
+      ),
+    ],
+  );
+
+  List<Widget> _content(VisionState state) {
+    final vision = state.vision!;
+    return [
+      Text(vision.title, style: Theme.of(context).textTheme.headlineSmall),
+      Text(vision.description),
+      Text('Target: ${vision.targetDate}'),
+      Center(
+        child: BallDropBottle(bottle: vision.bottle, animation: _drop),
+      ),
+      Center(
+        child: Text(
+          '${vision.bottle.balls} / ${vision.bottle.capacity} balls',
+          key: const ValueKey('detail-progress'),
+        ),
+      ),
+      const SizedBox(height: 16),
+      CompletablePlan(
+        missions: vision.missions,
+        isBusy: state.isBusy,
+        onComplete: ref.read(visionViewModelProvider(_id)).complete,
+      ),
+    ];
+  }
+
+  Future<void> _present(CompleteResult result, String? celebration) async {
+    try {
+      await _animateDrop();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('+${result.xpGained} XP')));
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        isDismissible: false,
+        enableDrag: false,
+        builder: (_) => ReflectionSheet(visionId: _id),
+      );
+      if (mounted && celebration != null) await _celebrate(celebration);
+    } on TickerCanceled {
+      return;
+    } finally {
+      if (mounted) ref.read(visionViewModelProvider(_id)).dismissCompletion();
+    }
+  }
+
+  Future<void> _animateDrop() async {
+    _drop.value = 0;
+    if (_scroll.hasClients) {
+      await _scroll.animateTo(0, duration: bottleRevealDuration, curve: Curves.easeOut);
+    }
+    if (mounted) await _drop.forward().orCancel;
+  }
+
+  Future<void> _celebrate(String message) => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      icon: const Icon(Icons.celebration_outlined),
+      title: Text(message),
+      content: const Text('Look at the progress you made, one small step at a time.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Keep going')),
+      ],
+    ),
+  );
+}

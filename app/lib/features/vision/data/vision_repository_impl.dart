@@ -1,4 +1,6 @@
 import '../domain/plan_entry.dart';
+import '../../complete/domain/complete_result.dart';
+import '../../complete/domain/reflection_result.dart';
 import '../domain/vision.dart';
 import '../domain/vision_draft.dart';
 import '../domain/vision_repository.dart';
@@ -16,4 +18,10 @@ class VisionRepositoryImpl implements VisionRepository {
   Future<void> update(PlanEntry entry) => remote.update(entry);
   @override
   Future<void> delete(PlanEntry entry) => remote.delete(entry);
+
+  @override
+  Future<CompleteResult> complete(String activityId) => remote.complete(activityId);
+  @override
+  Future<ReflectionResult> reflect(String activityId, String text) =>
+      remote.reflect(activityId, text);
 }

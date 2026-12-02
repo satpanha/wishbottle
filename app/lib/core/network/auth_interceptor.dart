@@ -12,9 +12,12 @@ class AuthInterceptor extends Interceptor {
   bool _expired = false, _authenticating = false, _disposed = false;
   Timer? _deletionRetry;
   Future<void>? _deletion;
+  static const _sessionKey = 'wishBottleSession';
+  int _session = 0;
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+    options.extra[_sessionKey] = _session;
     if (options.path.startsWith('/auth/')) {
       _authenticating = true;
       _deletionRetry?.cancel();
@@ -36,6 +39,7 @@ class AuthInterceptor extends Interceptor {
   @override
   void onResponse(Response<Object?> response, ResponseInterceptorHandler handler) {
     if (response.requestOptions.path.startsWith('/auth/')) {
+      _session++;
       _authenticating = false;
       _expired = false;
       _deletionRetry?.cancel();
@@ -48,12 +52,26 @@ class AuthInterceptor extends Interceptor {
     if (err.requestOptions.path.startsWith('/auth/')) {
       _authenticating = false;
       _scheduleDeletion();
-    } else if (err.response?.statusCode == 401) {
+    } else if (err.response?.statusCode == 401 && await _sentByCurrentSession(err.requestOptions)) {
       _expired = true;
       onUnauthorized();
       await _deleteStoredToken();
     }
     handler.next(err);
+  }
+
+  bool _matchesSession(RequestOptions options) =>
+      options.extra[_sessionKey] == _session && !_authenticating && !_disposed;
+
+  Future<bool> _sentByCurrentSession(RequestOptions options) async {
+    if (!_matchesSession(options)) return false;
+    try {
+      final token = _expired ? null : await storage.read();
+      return _matchesSession(options) &&
+          options.headers['Authorization'] == (token == null ? null : 'Bearer $token');
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> _deleteStoredToken() =>

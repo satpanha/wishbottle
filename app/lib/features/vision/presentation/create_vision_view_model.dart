@@ -29,7 +29,9 @@ class CreateVisionViewModel extends Notifier<VisionState> {
       state = VisionState(vision: vision);
       onCreated(vision);
     } catch (error) {
-      if (ref.mounted) state = VisionState(error: errorMessage(error));
+      if (ref.mounted) {
+        state = VisionState(error: errorMessage(error), dateError: targetDateError(error));
+      }
     }
   }
 }

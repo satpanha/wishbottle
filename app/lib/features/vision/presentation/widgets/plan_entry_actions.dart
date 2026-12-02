@@ -31,13 +31,12 @@ class PlanEntryActions extends ConsumerWidget {
   }
 
   Future<void> _edit(BuildContext context, WidgetRef ref) async {
-    final changed = await showDialog<PlanEntry>(
+    final viewModel = ref.read(visionViewModelProvider(visionId));
+    await showDialog<void>(
       context: context,
-      builder: (_) => PlanEntryDialog(entry: entry),
+      barrierDismissible: false,
+      builder: (_) => PlanEntryDialog(entry: entry, save: viewModel.update),
     );
-    if (changed != null && context.mounted) {
-      await ref.read(visionViewModelProvider(visionId)).update(changed);
-    }
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {

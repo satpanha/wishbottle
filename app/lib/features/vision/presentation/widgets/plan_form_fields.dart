@@ -28,10 +28,12 @@ class PlanFormFields extends StatelessWidget {
     this.showDescription = true,
     this.dateLabel,
     this.showMinutes = false,
+    this.dateError,
   });
   final PlanFormControllers controllers;
   final bool enabled, showDescription, showMinutes;
   final String? dateLabel;
+  final String? dateError;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -39,7 +41,8 @@ class PlanFormFields extends StatelessWidget {
       _field(controllers.title, 'Title', validateTitle),
       if (showDescription)
         _field(controllers.description, 'Description', validateDescription, lines: 3),
-      if (dateLabel != null) _field(controllers.date, dateLabel!, validatePlanDate),
+      if (dateLabel != null)
+        _field(controllers.date, dateLabel!, validatePlanDate, error: dateError),
       if (showMinutes)
         _field(
           controllers.minutes,
@@ -56,6 +59,7 @@ class PlanFormFields extends StatelessWidget {
     String? Function(String?) validator, {
     int lines = 1,
     TextInputType? keyboard,
+    String? error,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
     child: AppTextField(
@@ -65,6 +69,7 @@ class PlanFormFields extends StatelessWidget {
       enabled: enabled,
       maxLines: lines,
       keyboardType: keyboard,
+      errorText: error,
     ),
   );
 }
