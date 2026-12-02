@@ -8,6 +8,7 @@ import 'package:wish_bottle/core/routing/app_router.dart';
 import 'package:wish_bottle/features/auth/presentation/auth_state.dart';
 
 import 'helpers/fake_auth_repository.dart';
+import 'helpers/fake_home_repository.dart';
 import 'helpers/fixtures.dart';
 
 void main() {
@@ -20,7 +21,13 @@ void main() {
 
 Future<void> _pump(WidgetTester tester, FakeAuthRepository fake) async {
   await tester.pumpWidget(
-    ProviderScope(overrides: [authRepositoryProvider.overrideWithValue(fake)], child: const App()),
+    ProviderScope(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(fake),
+        homeRepositoryProvider.overrideWithValue(FakeHomeRepository()),
+      ],
+      child: const App(),
+    ),
   );
   await tester.pumpAndSettle();
 }
@@ -65,7 +72,7 @@ Future<void> _register(WidgetTester tester) async {
   await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
   await tester.pumpAndSettle();
   expect(fake.registerCalls, 1);
-  expect(find.text('You’re signed in. One small step at a time.'), findsOneWidget);
+  expect(find.text('Your bottles'), findsOneWidget);
   await tester.tap(find.text('Log out'));
   await tester.pumpAndSettle();
   expect(find.text('Welcome back'), findsOneWidget);

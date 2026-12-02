@@ -31,6 +31,11 @@ when deploying. Android backups are disabled; Apple Keychain entitlements and
 macOS network access are configured. Native builds still require each platform's
 normal signing and system dependencies.
 
+## Before any release build
+
+Android release builds currently use debug signing. Before publishing, configure
+a dedicated release keystore supplied through external credentials.
+
 The composition root is `lib/core/di/providers.dart`. Tests replace
 `authRepositoryProvider` with a fake. `authStateProvider` exposes immutable state;
 `authViewModelProvider` exposes the constructor-injected Riverpod Notifier.

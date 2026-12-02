@@ -31,13 +31,27 @@ test('the configured CORS allowlist rejects other origins', async () => {
   expect(denied.headers['access-control-allow-origin']).toBeUndefined();
 });
 
-test('allows CORS preflight for authenticated routes without requiring a token on OPTIONS', async () => {
-  const response = await fixture.server.inject({ method: 'OPTIONS', url: '/visions', headers: {
-    origin: 'http://localhost:8080', 'access-control-request-method': 'POST',
+test.each([
+  ['POST', '/visions'], ['PATCH', '/me'], ['DELETE', '/visions/00000000-0000-4000-8000-000000000001'],
+])('allows %s preflight for %s without a token', async (method, url) => {
+  const response = await fixture.server.inject({ method: 'OPTIONS', url, headers: {
+    origin: 'http://localhost:8080', 'access-control-request-method': method,
     'access-control-request-headers': 'authorization,content-type',
   } });
   expect(response.statusCode).toBe(204);
-  expect(response.headers['access-control-allow-headers']).toContain('authorization');
+  expect(response.headers['access-control-allow-origin']).toBe('http://localhost:8080');
+  expect(response.headers['access-control-allow-methods']?.split(/,\s*/))
+    .toEqual(['GET', 'HEAD', 'POST', 'PATCH', 'DELETE', 'OPTIONS']);
+  expect(response.headers['access-control-allow-headers']?.toLowerCase().split(/,\s*/))
+    .toEqual(['authorization', 'content-type']);
+});
+
+test.each(['PATCH', 'DELETE'])('rejects %s preflight from an untrusted origin', async (method) => {
+  const response = await fixture.server.inject({ method: 'OPTIONS', url: '/visions/00000000-0000-4000-8000-000000000001', headers: {
+    origin: 'https://untrusted.example.com', 'access-control-request-method': method,
+    'access-control-request-headers': 'authorization,content-type',
+  } });
+  expect(response.headers['access-control-allow-origin']).toBeUndefined();
 });
 
 test('rejects unknown query parameters', async () => {

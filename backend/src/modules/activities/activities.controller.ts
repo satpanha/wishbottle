@@ -2,6 +2,7 @@ import { Body, Controller, Delete, HttpCode, Patch, Post } from '@nestjs/common'
 import { CurrentUser } from '../../common/current-user.decorator.js';
 import { ValidatedId, type IdParams } from '../../common/id.decorator.js';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe.js';
+import { emptyBody } from '../../shared/validate.js';
 import { createActivity, patchActivity, type ActivityInput, type ActivityPatch } from './activities.schemas.js';
 import { ActivitiesService } from './activities.service.js';
 
@@ -19,5 +20,8 @@ export class ActivitiesController {
 
   @Delete('activities/:id')
   @HttpCode(204)
-  remove(@CurrentUser() user: string, @ValidatedId() params: IdParams) { this.activities.remove(user, params.id); }
+  remove(@CurrentUser() user: string, @ValidatedId() params: IdParams,
+    @Body(new ZodValidationPipe(emptyBody.optional())) _input: object | undefined) {
+    this.activities.remove(user, params.id);
+  }
 }

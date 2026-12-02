@@ -17,6 +17,8 @@ void main() {
   test('401 expires session even if clearing storage fails', _unauthorized);
   test('public auth errors preserve session and contract message', _loginError);
   test('malformed responses and transport failures are sanitized', _errors);
+  test('500 SQL-like messages and unknown HTTP statuses are sanitized', _serverErrors);
+  test('only contract HTTP statuses expose server messages', _contractErrors);
   test('remote API configuration requires HTTPS', _baseUrl);
 }
 
@@ -46,23 +48,30 @@ Future<void> _roundTrip() async {
 }
 
 Future<void> _unauthorized() async {
-  final storage = MemoryTokenStorage()..token = 'expired';
+  final storage = MemoryTokenStorage()
+    ..token = 'expired'
+    ..failClear = true;
   var expired = 0;
-  final dio = Dio()
-    ..httpClientAdapter = StubAdapter(
-      (_) => jsonResponse({
-        'error': {'code': 'UNAUTHORIZED', 'message': 'Unauthorized'},
-      }, status: 401),
-    );
+  final adapter = StubAdapter(_unauthorizedResponse);
+  final dio = Dio()..httpClientAdapter = adapter;
   addTearDown(dio.close);
-  dio.interceptors.add(AuthInterceptor(storage, () => expired++));
+  final interceptor = AuthInterceptor(storage, () => expired++);
+  dio.interceptors.add(interceptor);
+  addTearDown(interceptor.dispose);
   await expectLater(ApiClient(dio).get('/me'), throwsA(isA<ApiException>()));
   expect(expired, 1);
-  expect(storage.token, isNull);
-  storage.failClear = true;
+  expect(storage.token, 'expired');
   await expectLater(ApiClient(dio).get('/me'), throwsA(isA<ApiException>()));
+  expect(adapter.requests.last.headers.containsKey('Authorization'), isFalse);
   expect(expired, 2);
+  storage.failClear = false;
+  await expectLater(ApiClient(dio).get('/me'), throwsA(isA<ApiException>()));
+  expect(storage.token, isNull);
 }
+
+ResponseBody _unauthorizedResponse(RequestOptions request) => jsonResponse({
+  'error': {'code': 'UNAUTHORIZED', 'message': 'Unauthorized'},
+}, status: 401);
 
 Future<void> _loginError() async {
   final storage = MemoryTokenStorage()..token = 'saved';
@@ -102,6 +111,49 @@ Future<void> _errors() async {
       ),
     ),
   );
+}
+
+Future<void> _serverErrors() async {
+  final dio = Dio();
+  addTearDown(dio.close);
+  for (final status in [500, 502, 403, 418, 429]) {
+    dio.httpClientAdapter = StubAdapter(
+      (_) => jsonResponse({
+        'error': {
+          'code': 'INTERNAL_ERROR',
+          'message': 'SQL error: SELECT password_hash FROM users',
+        },
+      }, status: status),
+    );
+    await expectLater(
+      ApiClient(dio).get('/me'),
+      throwsA(
+        isA<ApiException>().having(
+          (error) => error.message,
+          'message',
+          'Unable to connect. Please try again.',
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _contractErrors() async {
+  final dio = Dio();
+  addTearDown(dio.close);
+  for (final status in [400, 401, 404, 409]) {
+    dio.httpClientAdapter = StubAdapter(
+      (_) => jsonResponse({
+        'error': {'code': 'EXPECTED_ERROR', 'message': 'Safe contract message'},
+      }, status: status),
+    );
+    await expectLater(
+      ApiClient(dio).get('/me'),
+      throwsA(
+        isA<ApiException>().having((error) => error.message, 'message', 'Safe contract message'),
+      ),
+    );
+  }
 }
 
 void _baseUrl() {

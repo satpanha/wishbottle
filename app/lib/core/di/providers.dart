@@ -8,6 +8,18 @@ import '../../features/auth/data/auth_repository_impl.dart';
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/auth/presentation/auth_state.dart';
 import '../../features/auth/presentation/auth_view_model.dart';
+import '../../features/home/data/home_remote_data_source.dart';
+import '../../features/home/data/home_repository_impl.dart';
+import '../../features/home/domain/home_repository.dart';
+import '../../features/home/domain/home_snapshot.dart';
+import '../../features/home/presentation/home_view_model.dart';
+import '../../features/vision/data/vision_remote_data_source.dart';
+import '../../features/vision/data/vision_repository_impl.dart';
+import '../../features/vision/domain/vision.dart';
+import '../../features/vision/domain/vision_repository.dart';
+import '../../features/vision/presentation/create_vision_view_model.dart';
+import '../../features/vision/presentation/vision_state.dart';
+import '../../features/vision/presentation/vision_view_model.dart';
 import '../network/api_client.dart';
 import '../network/api_config.dart';
 import '../network/auth_interceptor.dart';
@@ -31,12 +43,12 @@ final Provider<Dio> dioProvider = Provider<Dio>((ref) {
       contentType: Headers.jsonContentType,
     ),
   );
-  dio.interceptors.add(
-    AuthInterceptor(
-      ref.watch(tokenStorageProvider),
-      () => ref.read(authViewModelProvider).sessionExpired(),
-    ),
+  final authInterceptor = AuthInterceptor(
+    ref.watch(tokenStorageProvider),
+    () => ref.read(authViewModelProvider).sessionExpired(),
   );
+  dio.interceptors.add(authInterceptor);
+  ref.onDispose(authInterceptor.dispose);
   ref.onDispose(dio.close);
   return dio;
 });
@@ -60,3 +72,68 @@ final authViewModelProvider = Provider<AuthViewModel>(
 );
 
 final Provider<GoRouter> routerProvider = Provider<GoRouter>(createAppRouter);
+
+final homeRemoteDataSourceProvider = Provider(
+  (ref) => HomeRemoteDataSource(ref.watch(apiClientProvider)),
+);
+final homeRepositoryProvider = Provider<HomeRepository>((ref) {
+  ref.watch(authStateProvider.select((auth) => auth.user?.id));
+  return HomeRepositoryImpl(ref.watch(homeRemoteDataSourceProvider));
+});
+final _homeNotifierProvider = AsyncNotifierProvider.autoDispose
+    .family<HomeViewModel, HomeSnapshot, HomeRepository>(HomeViewModel.new, retry: (_, _) => null);
+final homeStateProvider = Provider.autoDispose(
+  (ref) => ref.watch(_homeNotifierProvider(ref.watch(homeRepositoryProvider))),
+);
+final homeViewModelProvider = Provider.autoDispose(
+  (ref) => ref.watch(_homeNotifierProvider(ref.watch(homeRepositoryProvider)).notifier),
+);
+
+final visionRemoteDataSourceProvider = Provider(
+  (ref) => VisionRemoteDataSource(ref.watch(apiClientProvider)),
+);
+final visionRepositoryProvider = Provider<VisionRepository>((ref) {
+  ref.watch(authStateProvider.select((auth) => auth.user?.id));
+  return VisionRepositoryImpl(ref.watch(visionRemoteDataSourceProvider));
+});
+
+typedef _VisionDependencies = ({
+  VisionRepository repository,
+  void Function() changed,
+  void Function() deleted,
+  void Function(Vision) created,
+});
+final _visionDependenciesProvider = Provider<_VisionDependencies>(
+  (ref) => (
+    repository: ref.watch(visionRepositoryProvider),
+    changed: () => ref.invalidate(homeRepositoryProvider),
+    deleted: () => ref.read(routerProvider).go('/'),
+    created: (vision) {
+      ref.invalidate(homeRepositoryProvider);
+      ref.read(routerProvider).go('/visions/${vision.id}/review');
+    },
+  ),
+);
+final _createNotifierProvider = NotifierProvider.autoDispose
+    .family<CreateVisionViewModel, VisionState, _VisionDependencies>(
+      (dependencies) => CreateVisionViewModel(dependencies.repository, dependencies.created),
+    );
+final createVisionStateProvider = Provider.autoDispose(
+  (ref) => ref.watch(_createNotifierProvider(ref.watch(_visionDependenciesProvider))),
+);
+final createVisionViewModelProvider = Provider.autoDispose(
+  (ref) => ref.watch(_createNotifierProvider(ref.watch(_visionDependenciesProvider)).notifier),
+);
+
+final _visionNotifierProvider = NotifierProvider.autoDispose
+    .family<VisionViewModel, VisionState, (_VisionDependencies, String)>((dependencies) {
+      final (wiring, id) = dependencies;
+      return VisionViewModel(wiring.repository, id, wiring.changed, wiring.deleted);
+    });
+final visionStateProvider = Provider.autoDispose.family<VisionState, String>(
+  (ref, id) => ref.watch(_visionNotifierProvider((ref.watch(_visionDependenciesProvider), id))),
+);
+final visionViewModelProvider = Provider.autoDispose.family<VisionViewModel, String>(
+  (ref, id) =>
+      ref.watch(_visionNotifierProvider((ref.watch(_visionDependenciesProvider), id)).notifier),
+);

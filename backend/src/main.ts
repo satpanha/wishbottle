@@ -15,7 +15,11 @@ export function createHttpAdapter(config: AppConfig) {
 
 export async function configureApplication(app: NestFastifyApplication, config: AppConfig) {
   await app.register(helmet);
-  await app.register(cors, { origin: config.nodeEnv === 'development' && !config.corsOrigins.length ? true : config.corsOrigins });
+  await app.register(cors, {
+    origin: config.nodeEnv === 'development' && !config.corsOrigins.length ? true : config.corsOrigins,
+    methods: ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Authorization', 'Content-Type'],
+  });
   app.enableShutdownHooks();
 }
 

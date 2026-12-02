@@ -11,6 +11,7 @@ class AppTextField extends StatelessWidget {
     this.autofillHints,
     this.enabled = true,
     this.onSubmitted,
+    this.maxLines = 1,
   });
   final TextEditingController controller;
   final String label;
@@ -19,6 +20,7 @@ class AppTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final Iterable<String>? autofillHints;
   final VoidCallback? onSubmitted;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) => TextFormField(
@@ -27,6 +29,7 @@ class AppTextField extends StatelessWidget {
     validator: validator,
     obscureText: obscureText,
     enabled: enabled,
+    maxLines: maxLines,
     keyboardType: keyboardType,
     autofillHints: autofillHints,
     autocorrect: !obscureText,

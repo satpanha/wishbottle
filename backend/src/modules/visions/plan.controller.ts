@@ -2,6 +2,7 @@ import { Body, Controller, Delete, HttpCode, Patch, Post } from '@nestjs/common'
 import { CurrentUser } from '../../common/current-user.decorator.js';
 import { ValidatedId, type IdParams } from '../../common/id.decorator.js';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe.js';
+import { emptyBody } from '../../shared/validate.js';
 import { PlanService } from './plan.service.js';
 import { createTask, patchMission, patchTask, type MissionPatch, type TaskInput, type TaskPatch } from './visions.schemas.js';
 
@@ -23,9 +24,15 @@ export class PlanController {
 
   @Delete('missions/:id')
   @HttpCode(204)
-  removeMission(@CurrentUser() user: string, @ValidatedId() params: IdParams) { this.plan.removeMission(user, params.id); }
+  removeMission(@CurrentUser() user: string, @ValidatedId() params: IdParams,
+    @Body(new ZodValidationPipe(emptyBody.optional())) _input: object | undefined) {
+    this.plan.removeMission(user, params.id);
+  }
 
   @Delete('tasks/:id')
   @HttpCode(204)
-  removeTask(@CurrentUser() user: string, @ValidatedId() params: IdParams) { this.plan.removeTask(user, params.id); }
+  removeTask(@CurrentUser() user: string, @ValidatedId() params: IdParams,
+    @Body(new ZodValidationPipe(emptyBody.optional())) _input: object | undefined) {
+    this.plan.removeTask(user, params.id);
+  }
 }

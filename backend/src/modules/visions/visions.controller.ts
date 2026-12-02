@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Patch, Post } from '@nestjs/co
 import { CurrentUser } from '../../common/current-user.decorator.js';
 import { ValidatedId, type IdParams } from '../../common/id.decorator.js';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe.js';
+import { emptyBody } from '../../shared/validate.js';
 import { createVision, patchVision, type VisionInput, type VisionPatch } from './visions.schemas.js';
 import { VisionsService } from './visions.service.js';
 
@@ -26,5 +27,8 @@ export class VisionsController {
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@CurrentUser() user: string, @ValidatedId() params: IdParams) { this.visions.remove(user, params.id); }
+  remove(@CurrentUser() user: string, @ValidatedId() params: IdParams,
+    @Body(new ZodValidationPipe(emptyBody.optional())) _input: object | undefined) {
+    this.visions.remove(user, params.id);
+  }
 }

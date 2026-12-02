@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { LIMITS } from '../../shared/constants.js';
+import { emptyBody } from '../../shared/validate.js';
 import type { Activity } from './activities.schemas.js';
 
-export const completionBody = z.object({}).strict();
+export const completionBody = emptyBody;
 export const reflectionBody = z.object({ text: z.string().min(1).max(LIMITS.reflection) }).strict();
 
 export interface CompletionContext {
