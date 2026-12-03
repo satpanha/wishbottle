@@ -13,6 +13,12 @@ import '../../features/home/data/home_repository_impl.dart';
 import '../../features/home/domain/home_repository.dart';
 import '../../features/home/domain/home_snapshot.dart';
 import '../../features/home/presentation/home_view_model.dart';
+import '../../features/profile/data/profile_remote_data_source.dart';
+import '../../features/profile/data/profile_repository_impl.dart';
+import '../../features/profile/domain/profile_repository.dart';
+import '../../features/profile/presentation/profile_state.dart';
+import '../../features/profile/presentation/profile_view_model.dart';
+import '../../features/profile/presentation/shared_home_state.dart';
 import '../../features/vision/data/vision_remote_data_source.dart';
 import '../../features/vision/data/vision_repository_impl.dart';
 import '../../features/vision/domain/vision.dart';
@@ -83,7 +89,10 @@ final homeRepositoryProvider = Provider<HomeRepository>((ref) {
 final _homeNotifierProvider = AsyncNotifierProvider.autoDispose
     .family<HomeViewModel, HomeSnapshot, HomeRepository>(HomeViewModel.new, retry: (_, _) => null);
 final homeStateProvider = Provider.autoDispose(
-  (ref) => ref.watch(_homeNotifierProvider(ref.watch(homeRepositoryProvider))),
+  (ref) => sharedHomeState(
+    ref.watch(_homeNotifierProvider(ref.watch(homeRepositoryProvider))),
+    ref.watch(profileStateProvider),
+  ),
 );
 final homeViewModelProvider = Provider.autoDispose(
   (ref) => ref.watch(_homeNotifierProvider(ref.watch(homeRepositoryProvider)).notifier),
@@ -130,10 +139,43 @@ final _visionNotifierProvider = NotifierProvider.autoDispose
       final (wiring, id) = dependencies;
       return VisionViewModel(wiring.repository, id, wiring.changed, wiring.deleted);
     });
-final visionStateProvider = Provider.autoDispose.family<VisionState, String>(
-  (ref, id) => ref.watch(_visionNotifierProvider((ref.watch(_visionDependenciesProvider), id))),
-);
+final visionStateProvider = Provider.autoDispose.family<VisionState, String>((ref, id) {
+  final provider = _visionNotifierProvider((ref.watch(_visionDependenciesProvider), id));
+  ref.listen(provider, (before, after) {
+    final result = after.completion;
+    if (result != null && result != before?.completion) {
+      ref.read(profileViewModelProvider).applyCompletion(result);
+    }
+  });
+  return ref.watch(provider);
+});
 final visionViewModelProvider = Provider.autoDispose.family<VisionViewModel, String>(
   (ref, id) =>
       ref.watch(_visionNotifierProvider((ref.watch(_visionDependenciesProvider), id)).notifier),
+);
+
+final profileRemoteDataSourceProvider = Provider(
+  (ref) => ProfileRemoteDataSource(ref.watch(apiClientProvider)),
+);
+final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
+  ref.watch(authStateProvider.select((auth) => auth.user?.id));
+  return ProfileRepositoryImpl(
+    ref.watch(profileRemoteDataSourceProvider),
+    ref.watch(authRepositoryProvider),
+    () {
+      if (ref.mounted) ref.read(authViewModelProvider).sessionExpired();
+    },
+  );
+});
+final _profileNotifierProvider = AsyncNotifierProvider.autoDispose
+    .family<ProfileViewModel, ProfileState, ProfileRepository>(
+      ProfileViewModel.new,
+      retry: (_, _) => null,
+    );
+final profileStateProvider = Provider<AsyncValue<ProfileState>>((ref) {
+  if (ref.watch(authStateProvider).status != AuthStatus.signedIn) return const AsyncLoading();
+  return ref.watch(_profileNotifierProvider(ref.watch(profileRepositoryProvider)));
+});
+final profileViewModelProvider = Provider.autoDispose(
+  (ref) => ref.watch(_profileNotifierProvider(ref.watch(profileRepositoryProvider)).notifier),
 );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,9 +13,19 @@ import 'fixtures.dart';
 import 'stub_adapter.dart';
 
 Future<CompletionApi> pumpT7(WidgetTester tester) async {
+  final api = await pumpCompletionHome(tester);
+  await tapT7(tester, find.text('Learn').first);
+  return api;
+}
+
+Future<CompletionApi> pumpCompletionHome(
+  WidgetTester tester, {
+  void Function(Dio)? configure,
+}) async {
   final api = CompletionApi();
   final dio = Dio(BaseOptions(baseUrl: 'http://localhost:3000'))
     ..httpClientAdapter = StubAdapter(api.respond);
+  configure?.call(dio);
   addTearDown(dio.close);
   await tester.pumpWidget(
     ProviderScope(
@@ -25,8 +37,6 @@ Future<CompletionApi> pumpT7(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
-  await tapT7(tester, find.text('Learn').first);
-  await tapT7(tester, find.text('View bottle'));
   return api;
 }
 
@@ -41,3 +51,20 @@ Future<void> tapT7(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> completeT7(WidgetTester tester) => tapT7(tester, find.byTooltip('Complete Read'));
+
+void delayCompletion(Dio dio, Completer<ResponseBody> pending, List<RequestOptions> requests) {
+  final original = dio.httpClientAdapter;
+  dio.httpClientAdapter = StubAdapter((request) {
+    if (!request.path.endsWith('/complete')) {
+      return original.fetch(request, null, null);
+    }
+    requests.add(request);
+    return pending.future;
+  });
+}
+
+Future<void> waitForCompletionRequest(WidgetTester tester, List<RequestOptions> requests) async {
+  for (var frame = 0; frame < 20 && requests.isEmpty; frame++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}

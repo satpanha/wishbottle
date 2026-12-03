@@ -9,6 +9,7 @@ import 'package:wish_bottle/features/auth/presentation/auth_state.dart';
 
 import 'helpers/fake_auth_repository.dart';
 import 'helpers/fake_home_repository.dart';
+import 'helpers/fake_profile_repository.dart';
 import 'helpers/fixtures.dart';
 
 void main() {
@@ -25,6 +26,7 @@ Future<void> _pump(WidgetTester tester, FakeAuthRepository fake) async {
       overrides: [
         authRepositoryProvider.overrideWithValue(fake),
         homeRepositoryProvider.overrideWithValue(FakeHomeRepository()),
+        profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
       ],
       child: const App(),
     ),

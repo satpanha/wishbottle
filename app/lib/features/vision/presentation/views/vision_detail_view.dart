@@ -6,6 +6,7 @@ import '../../../../widgets/ball_drop_bottle.dart';
 import '../../../complete/domain/complete_result.dart';
 import '../../../complete/domain/constants.dart';
 import '../../../complete/presentation/widgets/reflection_sheet.dart';
+import '../../../profile/presentation/widgets/celebration_badges.dart';
 import '../vision_state.dart';
 import '../widgets/completable_plan.dart';
 
@@ -111,7 +112,7 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
         enableDrag: false,
         builder: (_) => ReflectionSheet(visionId: _id),
       );
-      if (mounted && celebration != null) await _celebrate(celebration);
+      if (mounted && celebration != null) await _celebrate(celebration, result);
     } on TickerCanceled {
       return;
     } finally {
@@ -127,15 +128,25 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
     if (mounted) await _drop.forward().orCancel;
   }
 
-  Future<void> _celebrate(String message) => showDialog<void>(
+  Future<void> _celebrate(String message, CompleteResult result) => showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
       icon: const Icon(Icons.celebration_outlined),
       title: Text(message),
-      content: const Text('Look at the progress you made, one small step at a time.'),
+      scrollable: true,
+      content: _celebrationContent(result),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Keep going')),
       ],
     ),
+  );
+
+  Widget _celebrationContent(CompleteResult result) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text('Look at the progress you made, one small step at a time.'),
+      if (result.newBadges.isNotEmpty) CelebrationBadges(badges: result.newBadges),
+    ],
   );
 }

@@ -33,7 +33,6 @@ Future<void> _save(WidgetTester tester) async {
   await tapT7(tester, find.text('Keep going'));
   expect(find.byTooltip('Completed Read'), findsOneWidget);
   await tapT7(tester, find.byTooltip('Back'));
-  await tapT7(tester, find.text('Looks good'));
   expect(find.text('1 / 1 balls'), findsOneWidget);
   expect(find.text('1 of 1 steps completed · 2026-12-01'), findsOneWidget);
   expect(find.text('Read'), findsNothing);

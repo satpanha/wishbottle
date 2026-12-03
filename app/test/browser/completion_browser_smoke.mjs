@@ -66,7 +66,6 @@ async function completeAndSkip() {
 
 async function home() {
   await ui.click('Back');
-  await ui.click('Looks good');
   await ui.waitText('Your bottles');
   await ui.waitText('2 / 12 balls');
   await ui.waitText('2 of 2 steps completed');

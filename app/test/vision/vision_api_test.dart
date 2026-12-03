@@ -56,6 +56,8 @@ Future<void> _loadAndCreate() async {
   final subscription = container.listen(homeStateProvider, (_, _) {});
   addTearDown(subscription.close);
   await container.read(homeViewModelProvider).future;
+  await container.read(profileViewModelProvider).future;
+  await container.pump();
   final home = container.read(homeStateProvider).requireValue;
   expect(home.today.items.single.activity.id, 'activity-1');
   expect(home.visions.single.title, 'Learn');
@@ -64,6 +66,10 @@ Future<void> _loadAndCreate() async {
     const VisionDraft(title: 'Learn', description: '', targetDate: '2026-12-31'),
   );
   expect(vision.missions.single.tasks.single.activities.single.title, 'Read');
+  _expectCreateRequest(adapter);
+}
+
+void _expectCreateRequest(StubAdapter adapter) {
   final request = adapter.requests.last;
   expect(request.method, 'POST');
   expect(request.data, {'title': 'Learn', 'description': '', 'targetDate': '2026-12-31'});

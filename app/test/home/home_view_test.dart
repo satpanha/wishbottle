@@ -43,8 +43,7 @@ Future<void> _phone(WidgetTester tester) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await pumpT6(tester, FakeVisionRepository());
-  await tester.tap(find.text('Learn').first);
-  await tester.pumpAndSettle();
+  await openPlanReview(tester);
   await tester.tap(find.text('Week 1'));
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.text('Start'));

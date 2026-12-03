@@ -24,7 +24,7 @@ class VisionState {
     if (result == null) return null;
     final level = result.user.leveledUp ? 'You reached level ${result.user.level}!' : null;
     if (result.bottle.isFull) return 'Your bottle is full!${level == null ? '' : '\n$level'}';
-    return level;
+    return level ?? (result.newBadges.isEmpty ? null : 'New badges earned!');
   }
 
   VisionState copyWith({

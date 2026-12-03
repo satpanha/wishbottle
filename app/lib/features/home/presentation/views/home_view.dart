@@ -47,7 +47,7 @@ class HomeView extends ConsumerWidget {
             avatar: const Icon(Icons.local_fire_department_outlined),
             label: Text('${home.user.currentStreak}-day streak'),
           ),
-          Chip(avatar: const Icon(Icons.star_outline), label: Text('Level ${home.user.level}')),
+          _profileChip(context, home),
         ],
       ),
       const SizedBox(height: 16),
@@ -56,5 +56,12 @@ class HomeView extends ConsumerWidget {
       const SizedBox(height: 24),
       TodayList(today: home.today),
     ],
+  );
+
+  Widget _profileChip(BuildContext context, HomeSnapshot home) => ActionChip(
+    tooltip: 'Profile',
+    avatar: const Icon(Icons.star_outline),
+    label: Text('Level ${home.user.level}'),
+    onPressed: () => context.push('/profile'),
   );
 }

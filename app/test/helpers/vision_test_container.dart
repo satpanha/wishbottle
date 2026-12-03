@@ -4,6 +4,7 @@ import 'package:wish_bottle/core/di/providers.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_vision_repository.dart';
+import 'fake_profile_repository.dart';
 import 'fixtures.dart';
 
 Future<ProviderContainer> visionContainer(FakeVisionRepository fake) async {
@@ -11,6 +12,7 @@ Future<ProviderContainer> visionContainer(FakeVisionRepository fake) async {
     overrides: [
       authRepositoryProvider.overrideWithValue(FakeAuthRepository()..restoredUser = testUser),
       visionRepositoryProvider.overrideWithValue(fake),
+      profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
     ],
   );
   addTearDown(container.dispose);

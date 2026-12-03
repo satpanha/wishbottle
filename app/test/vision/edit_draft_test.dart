@@ -16,8 +16,7 @@ void main() {
 
 Future<void> _open(WidgetTester tester, FakeVisionRepository fake) async {
   await pumpT6(tester, fake);
-  await tester.tap(find.text('Learn').first);
-  await tester.pumpAndSettle();
+  await openPlanReview(tester);
   await tester.tap(find.byTooltip('Edit Learn'));
   await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextFormField).first, 'My draft');

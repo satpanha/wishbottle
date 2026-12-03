@@ -31,7 +31,7 @@ class BottleList extends StatelessWidget {
     child: Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => context.go('/visions/${vision.id}/review'),
+        onTap: () => context.go('/visions/${Uri.encodeComponent(vision.id)}'),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(

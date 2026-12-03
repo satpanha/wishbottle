@@ -49,7 +49,7 @@ Future<void> _create(WidgetTester tester) async {
 
 Future<void> _open(WidgetTester tester, FakeVisionRepository fake) async {
   await pumpT6(tester, fake);
-  await _tap(tester, find.text('Learn').first);
+  await openPlanReview(tester);
   await _expand(tester);
 }
 

@@ -29,8 +29,7 @@ Future<void> _create(WidgetTester tester) async {
 Future<void> _edit(WidgetTester tester) async {
   final fake = FakeVisionRepository();
   await pumpT6(tester, fake);
-  await tester.tap(find.text('Learn').first);
-  await tester.pumpAndSettle();
+  await openPlanReview(tester);
   await tester.tap(find.byTooltip('Edit Learn'));
   await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextFormField).last, pastDate);

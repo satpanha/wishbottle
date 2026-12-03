@@ -140,17 +140,7 @@ Future<void> _disposed() async {
 void _celebration() {
   for (final full in [false, true]) {
     for (final level in [false, true]) {
-      final result = CompleteResult.fromJson({
-        ...completionJson,
-        'user': {'xp': 130, 'level': 2, 'leveledUp': level, 'currentStreak': 1, 'longestStreak': 1},
-        'bottle': {
-          'visionId': 'vision-1',
-          'balls': 1,
-          'capacity': 2,
-          'isFull': full,
-          'justFilled': full,
-        },
-      });
+      final result = _celebrationResult(full, level);
       final message = VisionState(completion: result).celebration;
       if (!full && !level) {
         expect(message, isNull);
@@ -162,3 +152,10 @@ void _celebration() {
     }
   }
 }
+
+CompleteResult _celebrationResult(bool full, bool level) => CompleteResult.fromJson({
+  ...completionJson,
+  'newBadges': <Object>[],
+  'user': {'xp': 130, 'level': 2, 'leveledUp': level, 'currentStreak': 1, 'longestStreak': 1},
+  'bottle': {'visionId': 'vision-1', 'balls': 1, 'capacity': 2, 'isFull': full, 'justFilled': full},
+});
