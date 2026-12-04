@@ -29,3 +29,17 @@ test('requires an explicit CORS allowlist in production', () => {
   expect(readConfig({ JWT_SECRET: secret, NODE_ENV: 'production', CORS_ORIGINS: 'https://app.example.com' }).corsOrigins)
     .toEqual(['https://app.example.com']);
 });
+
+test('keeps Claude optional and validates the planning rate configuration', () => {
+  const config = readConfig({ JWT_SECRET: secret });
+  expect(config).toMatchObject({ anthropicApiKey: undefined, anthropicModel: undefined, aiRequests: 10, aiWindowMs: 3_600_000 });
+  expect(readConfig({ JWT_SECRET: secret, ANTHROPIC_API_KEY: 'test-key', ANTHROPIC_MODEL: 'configured-model',
+    AI_RATE_LIMIT: '2', AI_RATE_WINDOW_MS: '1000' })).toMatchObject({
+    anthropicApiKey: 'test-key', anthropicModel: 'configured-model', aiRequests: 2, aiWindowMs: 1000,
+  });
+});
+
+test.each([{ ANTHROPIC_API_KEY: ' ' }, { ANTHROPIC_MODEL: ' ' }, { AI_RATE_LIMIT: '0' },
+  { AI_RATE_LIMIT: '1.5' }, { AI_RATE_WINDOW_MS: '-1' }])('rejects invalid AI configuration: %j', (env) => {
+  expect(() => readConfig({ JWT_SECRET: secret, ...env })).toThrow();
+});

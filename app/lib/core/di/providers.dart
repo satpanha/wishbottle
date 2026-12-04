@@ -2,6 +2,19 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../features/settings/data/local_reminder_scheduler.dart';
+import '../../features/settings/data/settings_local_data_source.dart';
+import '../../features/settings/data/settings_repository_impl.dart';
+import '../../features/settings/data/reminder_auth_repository.dart';
+import '../../features/settings/domain/settings_repository.dart';
+import '../../features/settings/domain/reminder_scheduler.dart';
+import '../../features/settings/presentation/reminder_view_model.dart';
+import '../../features/settings/presentation/reminder_state.dart';
+import '../../features/vision/data/platform_achievement_sharing.dart';
+import '../../features/vision/domain/achievement_sharing.dart';
 
 import '../../features/auth/data/auth_remote_data_source.dart';
 import '../../features/auth/data/auth_repository_impl.dart';
@@ -64,8 +77,13 @@ final authRemoteDataSourceProvider = Provider(
   (ref) => AuthRemoteDataSource(ref.watch(apiClientProvider)),
 );
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) =>
-      AuthRepositoryImpl(ref.watch(authRemoteDataSourceProvider), ref.watch(tokenStorageProvider)),
+  (ref) => ReminderAuthRepository(
+    AuthRepositoryImpl(
+      ref.watch(authRemoteDataSourceProvider),
+      ref.watch(tokenStorageProvider),
+    ),
+    () => ref.read(reminderViewModelProvider).logout(),
+  ),
 );
 final _authNotifierProvider = NotifierProvider.family<AuthViewModel, AuthState, AuthRepository>(
   AuthViewModel.new,
@@ -87,7 +105,10 @@ final homeRepositoryProvider = Provider<HomeRepository>((ref) {
   return HomeRepositoryImpl(ref.watch(homeRemoteDataSourceProvider));
 });
 final _homeNotifierProvider = AsyncNotifierProvider.autoDispose
-    .family<HomeViewModel, HomeSnapshot, HomeRepository>(HomeViewModel.new, retry: (_, _) => null);
+    .family<HomeViewModel, HomeSnapshot, HomeRepository>(
+      HomeViewModel.new,
+      retry: (_, _) => null,
+    );
 final homeStateProvider = Provider.autoDispose(
   (ref) => sharedHomeState(
     ref.watch(_homeNotifierProvider(ref.watch(homeRepositoryProvider))),
@@ -111,10 +132,12 @@ typedef _VisionDependencies = ({
   void Function() changed,
   void Function() deleted,
   void Function(Vision) created,
+  AchievementSharing sharing,
 });
 final _visionDependenciesProvider = Provider<_VisionDependencies>(
   (ref) => (
     repository: ref.watch(visionRepositoryProvider),
+    sharing: ref.watch(achievementSharingProvider),
     changed: () => ref.invalidate(homeRepositoryProvider),
     deleted: () => ref.read(routerProvider).go('/'),
     created: (vision) {
@@ -137,7 +160,13 @@ final createVisionViewModelProvider = Provider.autoDispose(
 final _visionNotifierProvider = NotifierProvider.autoDispose
     .family<VisionViewModel, VisionState, (_VisionDependencies, String)>((dependencies) {
       final (wiring, id) = dependencies;
-      return VisionViewModel(wiring.repository, id, wiring.changed, wiring.deleted);
+      return VisionViewModel(
+        wiring.repository,
+        id,
+        wiring.changed,
+        wiring.deleted,
+        wiring.sharing,
+      );
     });
 final visionStateProvider = Provider.autoDispose.family<VisionState, String>((ref, id) {
   final provider = _visionNotifierProvider((ref.watch(_visionDependenciesProvider), id));
@@ -178,4 +207,32 @@ final profileStateProvider = Provider<AsyncValue<ProfileState>>((ref) {
 });
 final profileViewModelProvider = Provider.autoDispose(
   (ref) => ref.watch(_profileNotifierProvider(ref.watch(profileRepositoryProvider)).notifier),
+);
+
+final reminderSchedulerProvider = Provider<ReminderScheduler>(
+  (ref) => LocalReminderScheduler(FlutterLocalNotificationsPlugin()),
+);
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => SettingsRepositoryImpl(SettingsLocalDataSource(SharedPreferencesAsync.new)),
+);
+typedef _ReminderDependencies = ({SettingsRepository repository, ReminderScheduler scheduler});
+final _reminderDependenciesProvider = Provider<_ReminderDependencies>(
+  (ref) => (
+    repository: ref.watch(settingsRepositoryProvider),
+    scheduler: ref.watch(reminderSchedulerProvider),
+  ),
+);
+final _reminderNotifierProvider =
+    NotifierProvider.family<ReminderViewModel, ReminderState, _ReminderDependencies>(
+      (dependencies) => ReminderViewModel(dependencies.repository, dependencies.scheduler),
+    );
+final reminderStateProvider = Provider(
+  (ref) => ref.watch(_reminderNotifierProvider(ref.watch(_reminderDependenciesProvider))),
+);
+final reminderViewModelProvider = Provider(
+  (ref) =>
+      ref.watch(_reminderNotifierProvider(ref.watch(_reminderDependenciesProvider)).notifier),
+);
+final achievementSharingProvider = Provider<AchievementSharing>(
+  (ref) => PlatformAchievementSharing(SharePlus.instance),
 );

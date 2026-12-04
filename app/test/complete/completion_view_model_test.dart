@@ -124,7 +124,13 @@ Future<void> _disposed() async {
   final container = ProviderContainer();
   var changes = 0;
   final provider = NotifierProvider<VisionViewModel, VisionState>(
-    () => VisionViewModel(fake, 'vision-1', () => changes++, () {}),
+    () => VisionViewModel(
+      fake,
+      'vision-1',
+      () => changes++,
+      () {},
+      container.read(achievementSharingProvider),
+    ),
   );
   container.listen(provider, (_, _) {});
   await settleProviders();
@@ -157,5 +163,11 @@ CompleteResult _celebrationResult(bool full, bool level) => CompleteResult.fromJ
   ...completionJson,
   'newBadges': <Object>[],
   'user': {'xp': 130, 'level': 2, 'leveledUp': level, 'currentStreak': 1, 'longestStreak': 1},
-  'bottle': {'visionId': 'vision-1', 'balls': 1, 'capacity': 2, 'isFull': full, 'justFilled': full},
+  'bottle': {
+    'visionId': 'vision-1',
+    'balls': 1,
+    'capacity': 2,
+    'isFull': full,
+    'justFilled': full,
+  },
 });

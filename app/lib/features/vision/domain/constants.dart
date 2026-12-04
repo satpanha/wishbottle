@@ -1,0 +1,9 @@
+const replanMessage = "Falling behind is okay. Let's make a fresh plan from today.";
+const replanConflictMessage = 'Your plan changed while re-planning. Please try again.';
+const replanLimitMessage = 'You have used all re-plans for now. Try again later.';
+const replanErrorMessage = 'Unable to re-plan right now. Please try again.';
+const shareErrorMessage = 'Unable to share your achievement. Please try again.';
+const textCopiedMessage = 'Image sharing is unavailable here. Text copied to your clipboard.';
+const textSharedMessage = 'Image sharing is unavailable here. Shared text only.';
+const achievementImageName = 'wish-bottle.png';
+const achievementPixelRatio = 3.0;

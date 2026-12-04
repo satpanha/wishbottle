@@ -6,6 +6,7 @@ import type { Clock } from '../../shared/dates.js';
 import { AppError, ERROR_CODES } from '../../shared/errors.js';
 import { OwnershipService } from '../../shared/ownership.service.js';
 import type { MessagePicker } from '../../shared/random.js';
+import { completionBadges } from '../game/badge.rules.js';
 import { bottleAfterCompletion, completionXp, isComplete, levelForXp, streakAfterCompletion } from '../game/game.rules.js';
 import { UsersService } from '../users/users.service.js';
 import { VisionsRepository } from '../visions/visions.repository.js';
@@ -35,9 +36,7 @@ export class CompletionService {
   private completeOwned(userId: string, id: string): CompleteResult {
     this.ownership.requireOwned('activities', userId, id);
     const activity = this.activities.find(id);
-    if (activity.completed_at !== null) {
-      throw new AppError(409, ERROR_CODES.alreadyCompleted, 'This activity is already completed.');
-    }
+    this.requireIncomplete(activity.completed_at);
     const now = this.clock();
     const context = this.repository.context(id);
     const counts = this.repository.taskCounts(context.task_id);
@@ -50,9 +49,14 @@ export class CompletionService {
     const user = this.advanceUser(userId, xpGained, now);
     return {
       activity: toActivity({ ...activity, completed_at: now.toISOString() }), xpGained, user,
-      bottle: { visionId: context.vision_id, ...bottle }, taskCompleted, newBadges: [],
+      bottle: { visionId: context.vision_id, ...bottle }, taskCompleted,
+      newBadges: this.users.awardBadges(userId, completionBadges(user, bottle.justFilled), now.toISOString()),
       encouragement: this.pick(ENCOURAGEMENTS), reflectionPrompt: this.pick(REFLECTION_PROMPTS),
     };
+  }
+
+  private requireIncomplete(completedAt: string | null) {
+    if (completedAt !== null) throw new AppError(409, ERROR_CODES.alreadyCompleted, 'This activity is already completed.');
   }
 
   private advanceUser(userId: string, gained: number, now: Date) {
@@ -66,9 +70,13 @@ export class CompletionService {
   }
 
   reflect(userId: string, activityId: string, text: string) {
-    this.ownership.requireOwned('activities', userId, activityId);
-    const id = this.id();
-    this.repository.insertReflection(id, userId, activityId, text, this.clock().toISOString());
-    return { id };
+    return this.transactions.run(() => {
+      this.ownership.requireOwned('activities', userId, activityId);
+      const id = this.id();
+      const at = this.clock().toISOString();
+      this.repository.insertReflection(id, userId, activityId, text, at);
+      this.users.awardReflectionBadge(userId, at);
+      return { id };
+    });
   }
 }

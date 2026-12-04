@@ -6,6 +6,7 @@ import '../../complete/domain/reflection_result.dart';
 import '../domain/plan_entry.dart';
 import '../domain/vision.dart';
 import '../domain/vision_draft.dart';
+import '../domain/share_result.dart';
 
 class VisionRemoteDataSource {
   const VisionRemoteDataSource(this.client);
@@ -21,6 +22,17 @@ class VisionRemoteDataSource {
 
   Future<Vision> load(String id) async =>
       Vision.fromJson(await client.get('/visions/${Uri.encodeComponent(id)}'));
+
+  Future<Vision> replan(String id) async => Vision.fromJson(
+    await client.post(
+      '/visions/${Uri.encodeComponent(id)}/replan',
+      {},
+      receiveTimeout: planRequestTimeout,
+    ),
+  );
+
+  Future<ShareResult> share(String id) async =>
+      ShareResult.fromJson(await client.get('/visions/${Uri.encodeComponent(id)}/share'));
 
   Future<void> update(PlanEntry entry) async {
     await client.patch(_path(entry), _body(entry));
@@ -44,7 +56,8 @@ class VisionRemoteDataSource {
   Json _body(PlanEntry entry) => {
     'title': entry.title,
     if (entry.description != null) 'description': entry.description,
-    if (entry.date != null) (entry.kind == PlanKind.visions ? 'targetDate' : 'dueDate'): entry.date,
+    if (entry.date != null)
+      (entry.kind == PlanKind.visions ? 'targetDate' : 'dueDate'): entry.date,
     if (entry.minutes != null) 'estimatedMinutes': entry.minutes,
   };
 }

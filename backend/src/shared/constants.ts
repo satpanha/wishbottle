@@ -26,3 +26,14 @@ export const REFLECTION_PROMPTS = [
   'What made this step possible today?', 'What is one kind thing you can say to yourself?',
   'What would you tell a friend who just did this?',
 ] as const;
+
+export const BADGES = {
+  first_ball: 'First Ball', streak_3: '3-Day Streak', streak_7: '7-Day Streak',
+  bottle_full: 'Bottle Full', level_5: 'Level 5', reflector: 'Reflector',
+} as const;
+
+export const BADGE_THRESHOLDS = { streak3: 3, streak7: 7, level: 5, reflections: 5 } as const;
+export const PLANNING = {
+  requests: 10, windowMs: 3_600_000, timeoutMs: 60_000, maxTokens: 8192, attempts: 2,
+  minimumDays: 3, extendedDays: 7, completedTitles: 30, userPromptCharacters: 4_000,
+} as const;

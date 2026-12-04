@@ -9,6 +9,8 @@ import '../../../complete/presentation/widgets/reflection_sheet.dart';
 import '../../../profile/presentation/widgets/celebration_badges.dart';
 import '../vision_state.dart';
 import '../widgets/completable_plan.dart';
+import '../widgets/bottle_capture.dart';
+import '../widgets/vision_actions.dart';
 
 class VisionDetailView extends ConsumerStatefulWidget {
   const VisionDetailView({super.key, required this.visionId});
@@ -22,6 +24,7 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
     with SingleTickerProviderStateMixin {
   late final _drop = AnimationController(vsync: this, duration: ballDropDuration, value: 1);
   final _scroll = ScrollController();
+  final _capture = BottleCapture();
   String get _id => widget.visionId;
 
   @override
@@ -49,6 +52,11 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
       if (after.completion != null && before?.completion != after.completion) {
         _present(after.completion!, after.celebration);
       }
+      if (after.shareMessage != null && before?.shareMessage != after.shareMessage) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(after.shareMessage!)));
+      }
     });
   }
 
@@ -60,7 +68,10 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
         child: ListView(
           controller: _scroll,
           padding: const EdgeInsets.all(24),
-          children: [if (state.vision != null) ..._content(state)],
+          children: [
+            if (state.vision != null)
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: _content(state)),
+          ],
         ),
       ),
     ],
@@ -82,9 +93,7 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
       Text(vision.title, style: Theme.of(context).textTheme.headlineSmall),
       Text(vision.description),
       Text('Target: ${vision.targetDate}'),
-      Center(
-        child: BallDropBottle(bottle: vision.bottle, animation: _drop),
-      ),
+      _bottle(state),
       Center(
         child: Text(
           '${vision.bottle.balls} / ${vision.bottle.capacity} balls',
@@ -92,6 +101,8 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
         ),
       ),
       const SizedBox(height: 16),
+      ShareAchievementButton(visionId: _id, capture: _capture.png),
+      ReplanBanner(visionId: _id),
       CompletablePlan(
         missions: vision.missions,
         isBusy: state.isBusy,
@@ -100,11 +111,20 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
     ];
   }
 
+  Widget _bottle(VisionState state) => Center(
+    child: RepaintBoundary(
+      key: _capture.key,
+      child: BallDropBottle(bottle: state.vision!.bottle, animation: _drop),
+    ),
+  );
+
   Future<void> _present(CompleteResult result, String? celebration) async {
     try {
       await _animateDrop();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('+${result.xpGained} XP')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('+${result.xpGained} XP')));
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
@@ -136,7 +156,11 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
       scrollable: true,
       content: _celebrationContent(result),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Keep going')),
+        ShareAchievementButton(visionId: _id, capture: _capture.png),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Keep going'),
+        ),
       ],
     ),
   );

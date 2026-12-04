@@ -5,6 +5,7 @@ import '../domain/vision.dart';
 import '../domain/vision_draft.dart';
 import '../domain/vision_repository.dart';
 import 'vision_remote_data_source.dart';
+import '../domain/share_result.dart';
 
 class VisionRepositoryImpl implements VisionRepository {
   const VisionRepositoryImpl(this.remote);
@@ -14,6 +15,10 @@ class VisionRepositoryImpl implements VisionRepository {
   Future<Vision> create(VisionDraft draft) => remote.create(draft);
   @override
   Future<Vision> load(String id) => remote.load(id);
+  @override
+  Future<Vision> replan(String id) => remote.replan(id);
+  @override
+  Future<ShareResult> share(String id) => remote.share(id);
   @override
   Future<void> update(PlanEntry entry) => remote.update(entry);
   @override

@@ -6,6 +6,7 @@ import '../../../../core/widgets/async_value_view.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../profile_state.dart';
 import '../widgets/profile_badge_grid.dart';
+import '../../../settings/presentation/widgets/reminder_tile.dart';
 
 class ProfileView extends ConsumerWidget {
   const ProfileView({super.key});
@@ -37,6 +38,7 @@ class ProfileView extends ConsumerWidget {
       Text('Longest streak: ${state.user.longestStreak} days'),
       const SizedBox(height: 24),
       ProfileBadgeGrid(badges: state.badges),
+      const ReminderTile(),
       if (state.error != null) Text(state.error!),
       const SizedBox(height: 24),
       PrimaryButton(

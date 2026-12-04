@@ -1,4 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:typed_data';
+import '../../../core/network/api_exception.dart';
+import '../domain/achievement_sharing.dart';
+import '../domain/constants.dart';
 
 import '../../../core/utils/error_message.dart';
 import '../domain/plan_entry.dart';
@@ -9,8 +13,9 @@ import '../domain/vision_repository.dart';
 import 'vision_state.dart';
 
 class VisionViewModel extends Notifier<VisionState> {
-  VisionViewModel(this.repository, this.id, this.onChanged, this.onDeleted);
+  VisionViewModel(this.repository, this.id, this.onChanged, this.onDeleted, this.sharing);
   final VisionRepository repository;
+  final AchievementSharing sharing;
   final String id;
   final void Function() onChanged, onDeleted;
   Future<void> _operations = Future.value();
@@ -25,12 +30,66 @@ class VisionViewModel extends Notifier<VisionState> {
     if (state.completion == null) await _run(() async {});
   }
 
+  Future<void> replan() async {
+    if (state.isBusy || !state.needsReplan) return;
+    state = state.copyWith(isReplanning: true);
+    try {
+      await repository.replan(id);
+      if (!ref.mounted) return;
+      final vision = await repository.load(id);
+      if (ref.mounted) {
+        state = VisionState(vision: vision);
+        onChanged();
+      }
+    } catch (error) {
+      if (ref.mounted) state = state.copyWith(error: _replanError(error));
+    } finally {
+      if (ref.mounted) state = state.copyWith(isReplanning: false, error: state.error);
+    }
+  }
+
+  String _replanError(Object error) => switch (error) {
+    ApiException(statusCode: 409) => replanConflictMessage,
+    ApiException(statusCode: 429) => replanLimitMessage,
+    _ => replanErrorMessage,
+  };
+
+  Future<void> shareAchievement(Future<Uint8List> Function() capture) async {
+    if (!state.canShare || state.isLoading || state.isReplanning || state.isSharing) return;
+    state = state.copyWith(isSharing: true);
+    try {
+      final result = await repository.share(id);
+      if (!ref.mounted) return;
+      final png = sharing.supportsImages ? await capture() : null;
+      if (!ref.mounted) return;
+      final outcome = await sharing.share(result.text, png);
+      if (ref.mounted) {
+        state = state.copyWith(shareMessage: _shareMessage(outcome));
+      }
+    } catch (_) {
+      if (ref.mounted) state = state.copyWith(shareMessage: shareErrorMessage);
+    } finally {
+      if (ref.mounted) {
+        state = state.copyWith(isSharing: false, shareMessage: state.shareMessage);
+      }
+    }
+  }
+
+  String? _shareMessage(ShareOutcome outcome) => switch (outcome) {
+    ShareOutcome.shared => null,
+    ShareOutcome.textShared => textSharedMessage,
+    ShareOutcome.textCopied => textCopiedMessage,
+  };
+
   Future<void> complete(Activity activity) async {
     if (state.isBusy || state.vision == null || activity.completedAt != null) return;
     await _run(() async {
       final result = await repository.complete(activity.id);
       if (!ref.mounted) return;
-      state = state.copyWith(vision: completedVision(state.vision!, result), completion: result);
+      state = state.copyWith(
+        vision: completedVision(state.vision!, result),
+        completion: result,
+      );
       onChanged();
     }, reload: false);
   }
@@ -107,7 +166,10 @@ class VisionViewModel extends Notifier<VisionState> {
   }
 
   PlanSaveResult _failure(Object error) {
-    final result = PlanSaveResult(error: errorMessage(error), dateError: targetDateError(error));
+    final result = PlanSaveResult(
+      error: errorMessage(error),
+      dateError: targetDateError(error),
+    );
     if (ref.mounted) state = state.copyWith(error: result.error, dateError: result.dateError);
     return result;
   }

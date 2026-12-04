@@ -11,6 +11,7 @@ import 'package:wish_bottle/features/auth/domain/auth_repository.dart';
 import '../helpers/fixtures.dart';
 import '../helpers/memory_token_storage.dart';
 import '../helpers/stub_adapter.dart';
+import '../helpers/fake_reminder_dependencies.dart';
 
 void main() {
   test('register/login persist token, restore attaches it, logout clears it', _roundTrip);
@@ -24,19 +25,19 @@ void main() {
 
 Future<void> _roundTrip() async {
   final storage = MemoryTokenStorage();
-  final container = ProviderContainer(overrides: [tokenStorageProvider.overrideWithValue(storage)]);
+  final scheduler = FakeReminderScheduler();
+  final container = _container(storage, scheduler);
   addTearDown(container.dispose);
-  final adapter = StubAdapter(
-    (request) =>
-        jsonResponse(request.path == '/me' ? userJson : {'token': 'test-token', 'user': userJson}),
-  );
+  final adapter = _authAdapter();
   container.read(dioProvider).httpClientAdapter = adapter;
   final AuthRepository repo = container.read(authRepositoryProvider);
   expect(await repo.restoreSession(), isNull);
-  expect(
-    (await repo.register(email: 'kind@example.com', password: 'password', name: 'Kind')).id,
-    'user-1',
+  final user = await repo.register(
+    email: 'kind@example.com',
+    password: 'password',
+    name: 'Kind',
   );
+  expect(user.id, 'user-1');
   expect(storage.token, 'test-token');
   _registrationPayload(adapter);
   expect((await repo.restoreSession())?.id, 'user-1');
@@ -45,7 +46,23 @@ Future<void> _roundTrip() async {
   expect(adapter.requests.last.headers.containsKey('Authorization'), isFalse);
   await repo.logout();
   expect(storage.token, isNull);
+  expect(scheduler.cancellations, 1);
 }
+
+StubAdapter _authAdapter() => StubAdapter(
+  (request) => jsonResponse(
+    request.path == '/me' ? userJson : {'token': 'test-token', 'user': userJson},
+  ),
+);
+
+ProviderContainer _container(MemoryTokenStorage storage, FakeReminderScheduler scheduler) =>
+    ProviderContainer(
+      overrides: [
+        tokenStorageProvider.overrideWithValue(storage),
+        reminderSchedulerProvider.overrideWithValue(scheduler),
+        settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
+      ],
+    );
 
 Future<void> _unauthorized() async {
   final storage = MemoryTokenStorage()
@@ -99,7 +116,8 @@ Future<void> _errors() async {
   addTearDown(dio.close);
   await expectLater(ApiClient(dio).get('/me'), throwsA(isA<ApiException>()));
   dio.httpClientAdapter = StubAdapter(
-    (request) => throw DioException(requestOptions: request, message: 'private connection data'),
+    (request) =>
+        throw DioException(requestOptions: request, message: 'private connection data'),
   );
   await expectLater(
     ApiClient(dio).get('/me'),
@@ -150,7 +168,11 @@ Future<void> _contractErrors() async {
     await expectLater(
       ApiClient(dio).get('/me'),
       throwsA(
-        isA<ApiException>().having((error) => error.message, 'message', 'Safe contract message'),
+        isA<ApiException>().having(
+          (error) => error.message,
+          'message',
+          'Safe contract message',
+        ),
       ),
     );
   }

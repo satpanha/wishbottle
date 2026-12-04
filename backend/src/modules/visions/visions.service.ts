@@ -73,6 +73,15 @@ export class VisionsService {
     return this.get(userId, id);
   }
 
+  share(userId: string, id: string) {
+    const vision = this.get(userId, id);
+    const user = this.users.get(userId);
+    return {
+      text: `Every small step counts. ${vision.title}: ${vision.bottle.balls} of ${vision.bottle.capacity} steps taken.`,
+      balls: vision.bottle.balls, capacity: vision.bottle.capacity, level: user.level, currentStreak: user.currentStreak,
+    };
+  }
+
   remove(userId: string, id: string) {
     this.ownership.requireOwned('visions', userId, id);
     this.repository.remove(id);

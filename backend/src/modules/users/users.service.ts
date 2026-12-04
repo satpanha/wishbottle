@@ -1,4 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { BADGES } from '../../shared/constants.js';
+import { reflectionBadges } from '../game/badge.rules.js';
 import { notFound } from '../../shared/errors.js';
 import type { GameProgress } from '../game/game.rules.js';
 import { toUser } from './users.mapper.js';
@@ -22,6 +24,15 @@ export class UsersService {
 
   updateProgress(id: string, progress: GameProgress) {
     this.repository.updateProgress(id, progress);
+  }
+
+  awardBadges(userId: string, codes: Array<keyof typeof BADGES>, at: string) {
+    return codes.filter((code) => this.repository.awardBadge(userId, code, at))
+      .map((code) => ({ code, title: BADGES[code] }));
+  }
+
+  awardReflectionBadge(userId: string, at: string) {
+    this.awardBadges(userId, reflectionBadges(this.repository.reflectionCount(userId)), at);
   }
 
   isRegistered(id: string) {

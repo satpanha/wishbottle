@@ -15,7 +15,7 @@ const mission = z.object({
   title, description, startDate: dateOnly, endDate: dateOnly,
   tasks: z.array(task).min(LIMITS.minTasks).max(LIMITS.maxTasks)
 }).strict();
-const planSchema = z.object({
+export const planSchema = z.object({
   feasibility: z.object({
     score: z.number().min(0).max(100), note: description,
     suggestedTargetDate: dateOnly.nullable()

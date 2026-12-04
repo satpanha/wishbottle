@@ -10,6 +10,9 @@ class VisionState {
     this.completion,
     this.isSavingReflection = false,
     this.reflectionError,
+    this.isReplanning = false,
+    this.isSharing = false,
+    this.shareMessage,
   });
   final Vision? vision;
   final bool isLoading;
@@ -17,7 +20,11 @@ class VisionState {
   final CompleteResult? completion;
   final bool isSavingReflection;
   final String? reflectionError;
-  bool get isBusy => isLoading || completion != null;
+  final bool isReplanning, isSharing;
+  final String? shareMessage;
+  bool get isBusy => isLoading || isReplanning || isSharing || completion != null;
+  bool get needsReplan => (vision?.overdueTaskCount ?? 0) > 0;
+  bool get canShare => vision?.bottle.isFull ?? false;
 
   String? get celebration {
     final result = completion;
@@ -36,6 +43,9 @@ class VisionState {
     bool clearCompletion = false,
     bool? isSavingReflection,
     String? reflectionError,
+    bool? isReplanning,
+    bool? isSharing,
+    String? shareMessage,
   }) => VisionState(
     vision: vision ?? this.vision,
     isLoading: isLoading ?? this.isLoading,
@@ -44,6 +54,9 @@ class VisionState {
     completion: clearCompletion ? null : completion ?? this.completion,
     isSavingReflection: isSavingReflection ?? this.isSavingReflection,
     reflectionError: reflectionError,
+    isReplanning: isReplanning ?? this.isReplanning,
+    isSharing: isSharing ?? this.isSharing,
+    shareMessage: shareMessage,
   );
 }
 

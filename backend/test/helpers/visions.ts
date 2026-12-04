@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, expect, vi } from 'vitest';
+import type { AppConfig } from '../../src/config.js';
 import type { PlanInput } from '../../src/modules/planner/ai-planner.js';
 import { MockPlanner } from '../../src/modules/planner/mock-planner.js';
 import type { Vision } from '../../src/modules/visions/visions.schemas.js';
@@ -23,7 +24,7 @@ function testPlanner() {
   return { generatePlan: vi.fn((input: PlanInput) => mock.generatePlan(input)) };
 }
 
-export function visionFixture(options: { clock?: Clock; pick?: MessagePicker; } = {}) {
+export function visionFixture(options: { clock?: Clock; pick?: MessagePicker; config?: Partial<AppConfig>; } = {}) {
   let context: ReturnType<typeof createTestApp>;
   let planner: ReturnType<typeof testPlanner>;
   let owner: Account;

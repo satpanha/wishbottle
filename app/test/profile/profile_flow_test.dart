@@ -12,10 +12,17 @@ import '../helpers/memory_token_storage.dart';
 import '../helpers/profile_api.dart';
 import '../helpers/stub_adapter.dart';
 import '../helpers/t7_widget_app.dart';
+import '../helpers/fake_reminder_dependencies.dart';
 
 void main() {
-  testWidgets('Home and Profile share live completion progress without a manual reload', _progress);
-  testWidgets('Profile refresh also updates the Home header without a Home reload', _refreshHome);
+  testWidgets(
+    'Home and Profile share live completion progress without a manual reload',
+    _progress,
+  );
+  testWidgets(
+    'Profile refresh also updates the Home header without a Home reload',
+    _refreshHome,
+  );
   testWidgets('Profile logout clears secure storage and session and returns to Login', _logout);
   testWidgets('new badges share the existing combined celebration dialog', _celebration);
   testWidgets('two new badges show their titles and shared catalog icons together', _twoBadges);
@@ -33,6 +40,8 @@ Future<MemoryTokenStorage> _pump(WidgetTester tester, ProfileApi api) async {
       overrides: [
         dioProvider.overrideWithValue(dio),
         tokenStorageProvider.overrideWithValue(storage),
+        reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
+        settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
       ],
       child: const App(),
     ),

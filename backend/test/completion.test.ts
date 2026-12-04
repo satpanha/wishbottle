@@ -12,10 +12,10 @@ test('completion returns the exact DTO and persists ten XP, a ball, and the firs
   expect(result).toEqual({ activity: { ...activity, completedAt: now }, xpGained: 10,
     user: { xp: 10, level: 1, leveledUp: false, currentStreak: 1, longestStreak: 1 },
     bottle: { visionId: vision.id, capacity: 12, balls: 1, isFull: false, justFilled: false },
-    taskCompleted: false, newBadges: [], encouragement: ENCOURAGEMENTS[0], reflectionPrompt: REFLECTION_PROMPTS[0] });
+    taskCompleted: false, newBadges: [{ code: 'first_ball', title: 'First Ball' }], encouragement: ENCOURAGEMENTS[0], reflectionPrompt: REFLECTION_PROMPTS[0] });
   const profile = await fixture.server.inject({ method: 'GET', url: '/me', headers: fixture.owner.headers });
   expect(profile.json()).toMatchObject({ xp: 10, level: 1, xpIntoLevel: 10, xpForNextLevel: 100,
-    currentStreak: 1, longestStreak: 1, lastActiveDate: '2026-11-20', badges: [] });
+    currentStreak: 1, longestStreak: 1, lastActiveDate: '2026-11-20', badges: [{ code: 'first_ball', title: 'First Ball', earnedAt: now }] });
   expect((await fixture.fetch(vision.id)).json().bottle.balls).toBe(1);
 });
 
@@ -59,7 +59,7 @@ test('completion runs the entire twelve-activity core loop with exactly six task
   expect(results.filter((result) => result.bottle.justFilled)).toHaveLength(1);
   expect(results.at(-1)?.user).toEqual({ xp: 340, level: 4, leveledUp: true, currentStreak: 1, longestStreak: 1 });
   expect((await fixture.fetch(vision.id)).json().status).toBe('completed');
-  expect(fixture.db.prepare('SELECT * FROM badges').all()).toEqual([]);
+  expect(fixture.db.prepare('SELECT code FROM badges ORDER BY code').all()).toEqual([{ code: 'bottle_full' }, { code: 'first_ball' }]);
 });
 
 test('completion cannot repeat the first-full bonus after an activity is added to a filled vision', async () => {

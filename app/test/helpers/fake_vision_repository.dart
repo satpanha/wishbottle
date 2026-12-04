@@ -2,6 +2,7 @@ import 'package:wish_bottle/features/vision/domain/plan_entry.dart';
 import 'package:wish_bottle/features/vision/domain/vision.dart';
 import 'package:wish_bottle/features/vision/domain/vision_draft.dart';
 import 'package:wish_bottle/features/vision/domain/vision_repository.dart';
+import 'package:wish_bottle/features/vision/domain/share_result.dart';
 
 import 'fixtures.dart';
 import 'package:wish_bottle/features/complete/domain/complete_result.dart';
@@ -21,6 +22,28 @@ class FakeVisionRepository implements VisionRepository {
   Future<ReflectionResult> Function()? reflecting;
   final List<String> completed = [];
   final List<(String, String)> reflections = [];
+  final List<String> replans = [], shares = [];
+  Future<Vision> Function()? replanning;
+
+  @override
+  Future<Vision> replan(String id) async {
+    replans.add(id);
+    if (failure != null) throw failure!;
+    return replanning == null ? current : replanning!();
+  }
+
+  @override
+  Future<ShareResult> share(String id) async {
+    shares.add(id);
+    if (failure != null) throw failure!;
+    return const ShareResult(
+      text: 'Server achievement',
+      balls: 1,
+      capacity: 1,
+      level: 2,
+      currentStreak: 1,
+    );
+  }
 
   @override
   Future<CompleteResult> complete(String activityId) async {
@@ -37,7 +60,9 @@ class FakeVisionRepository implements VisionRepository {
   Future<ReflectionResult> reflect(String activityId, String text) async {
     reflections.add((activityId, text));
     if (failure != null) throw failure!;
-    return reflecting == null ? const ReflectionResult(id: 'reflection-1') : await reflecting!();
+    return reflecting == null
+        ? const ReflectionResult(id: 'reflection-1')
+        : await reflecting!();
   }
 
   @override

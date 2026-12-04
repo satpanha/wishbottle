@@ -50,10 +50,14 @@ export class VisionsRepository {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
         .run(row.id, row.user_id, row.title, row.description, row.target_date, row.status, row.feasibility_score,
           row.feasibility_note, row.suggested_target_date, row.bottle_color, row.completed_at, row.created_at);
-      rows.missions.forEach((mission) => this.plan.insertMission(mission));
-      rows.tasks.forEach((task) => this.plan.insertTask(task));
-      rows.activities.forEach((activity) => this.activities.insert(activity));
+      this.insertPlan(rows);
     });
+  }
+
+  insertPlan(rows: PlanRows) {
+    rows.missions.forEach((mission) => this.plan.insertMission(mission));
+    rows.tasks.forEach((task) => this.plan.insertTask(task));
+    rows.activities.forEach((activity) => this.activities.insert(activity));
   }
 
   update(id: string, input: VisionPatch) {
