@@ -10,6 +10,7 @@ void main() {
   testWidgets('home shows level, streak, bottles and today activities', _home);
   testWidgets('home shows kind empty states and recovers from loading error', _emptyAndError);
   testWidgets('home and review fit a narrow phone', _phone);
+  testWidgets('bottom navigation opens the visions list', _visionsTab);
 }
 
 Future<void> _home(WidgetTester tester) async {
@@ -49,5 +50,13 @@ Future<void> _phone(WidgetTester tester) async {
   await tester.ensureVisible(find.text('Start'));
   await tester.tap(find.text('Start'));
   await tester.pumpAndSettle();
+  expect(tester.takeException(), isNull);
+}
+
+Future<void> _visionsTab(WidgetTester tester) async {
+  await pumpT6(tester, FakeVisionRepository());
+  await tester.tap(find.text('Visions'));
+  await tester.pumpAndSettle();
+  expect(find.text('Your visions'), findsOneWidget);
   expect(tester.takeException(), isNull);
 }
