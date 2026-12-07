@@ -75,6 +75,7 @@ class AppBottomNav extends StatelessWidget {
   );
 
   Widget _content(AppTab tab, Color color) => Column(
+    mainAxisSize: MainAxisSize.min,
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
       Icon(_icon(tab), size: AppSizes.navIcon, color: color),

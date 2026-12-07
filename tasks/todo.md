@@ -47,11 +47,13 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: 6 bottle tests and all 25 component tests passed; original assertions retained in split test functions; `flutter analyze` clean; `flutter test` 179 passed. Commit: R05 bottle artwork adoption.
 
 ## R06: Wire Home, Visions and Profile tabs
-- [ ] Acceptance: all three tabs navigate and expose selected state; new `/visions` uses existing Home state/refresh with real cards, counts and detail links; existing Back/completion routes survive.
+- [x] Acceptance: all three tabs navigate and expose selected state; new `/visions` uses existing Home state/refresh with real cards, counts and detail links; existing Back/completion routes survive.
 - May change: `app/lib/core/routing/app_router.dart` (route list only; authRedirect untouched), `app/lib/core/widgets/app_tab_navigation.dart`, `app/lib/features/vision/presentation/views/visions_view.dart`, `app/lib/features/home/presentation/views/home_view.dart`, `app/lib/features/profile/presentation/views/profile_view.dart`, `app/test/navigation/redesign_tabs_test.dart`.
 - Verify: RED tab/list tests then G; `flutter test test/navigation`; loading/error/empty/populated Visions plus long titles at 320 width/2× text. No auth policy edits.
 - Depends: R04. Size: route, tab wrapper, three views and navigation test; keep route refactor minimal.
-- Evidence/commit: pending.
+- R06a verified repair: may also change `app/lib/core/widgets/app_bottom_nav.dart`; its content Column expands to the scaffold height and hides the new destination body.
+- R06b regression coverage: may change `app/test/navigation/navigation_route_lifecycle_test.dart` to scroll a Today check into the reduced content viewport before its existing delayed-request test tap; preserve every request/lifecycle assertion.
+- Evidence: missing tabs RED→GREEN; fixed nav height and viewport-aware test; all 18 navigation tests passed; `flutter analyze` clean; `flutter test` 182 passed; router auth code unchanged. Commit: R06 tabs and Visions.
 
 ## R07: Finish Home header and first-bottle state
 - [ ] Acceptance: real streak/level/XP pills and name; empty account shows purple mascot CTA; no sample name/date/stats, fake locks or duplicate controls; preserve refresh.
