@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/providers.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/auth_validation.dart';
 import '../../../../core/utils/constants.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -12,6 +13,7 @@ import '../auth_state.dart';
 class AuthForm extends ConsumerStatefulWidget {
   const AuthForm({super.key, required this.isRegister});
   final bool isRegister;
+
   @override
   ConsumerState<AuthForm> createState() => _AuthFormState();
 }
@@ -57,16 +59,22 @@ class _AuthFormState extends ConsumerState<AuthForm> {
   }
 
   List<Widget> _contents(AuthState auth) => [
-    const Icon(Icons.water_drop_outlined, size: 56),
-    const SizedBox(height: 16),
+    _brandMark,
+    const SizedBox(height: 22),
     Text(
       widget.isRegister ? 'Start with one small step' : 'Welcome back',
-      style: Theme.of(context).textTheme.headlineSmall,
+      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+        fontWeight: FontWeight.w900,
+      ),
       textAlign: TextAlign.center,
     ),
     const SizedBox(height: 8),
-    const Text('Wish Bottle · One small step at a time.', textAlign: TextAlign.center),
-    const SizedBox(height: 24),
+    const Text(
+      'Wish Bottle · One small step at a time.',
+      textAlign: TextAlign.center,
+      style: TextStyle(color: WishBottleColors.muted, fontWeight: FontWeight.w700),
+    ),
+    const SizedBox(height: 30),
     ..._fields(auth.isLoading),
     if (auth.error != null) _error(auth.error!),
     PrimaryButton(
@@ -74,8 +82,25 @@ class _AuthFormState extends ConsumerState<AuthForm> {
       isLoading: auth.isLoading,
       onPressed: _submit,
     ),
+    const SizedBox(height: 12),
     _switchForm(auth.isLoading),
   ];
+
+  Widget get _brandMark => Center(
+    child: Container(
+      width: 88,
+      height: 88,
+      decoration: BoxDecoration(
+        color: WishBottleColors.lavender,
+        borderRadius: BorderRadius.circular(26),
+      ),
+      child: const Icon(
+        Icons.water_drop_rounded,
+        color: WishBottleColors.purple,
+        size: 52,
+      ),
+    ),
+  );
 
   List<Widget> _fields(bool busy) => [
     if (widget.isRegister) ...[_nameField(busy), const SizedBox(height: 16)],
@@ -108,11 +133,9 @@ class _AuthFormState extends ConsumerState<AuthForm> {
     ),
   );
 
-  Widget _switchForm(bool busy) => TextButton(
+  Widget _switchForm(bool busy) => OutlinedButton(
     onPressed: busy ? null : () => context.go(widget.isRegister ? '/login' : '/register'),
-    child: Text(
-      widget.isRegister ? 'Already have an account? Log in' : 'New here? Create an account',
-    ),
+    child: Text(widget.isRegister ? 'I already have an account' : 'Create an account'),
   );
 
   Widget _nameField(bool busy) => AppTextField(
@@ -128,8 +151,8 @@ class _AuthFormState extends ConsumerState<AuthForm> {
     final viewModel = ref.read(authViewModelProvider);
     if (widget.isRegister) {
       viewModel.register(_email.text, _password.text, _name.text);
-    } else {
-      viewModel.login(_email.text, _password.text);
+      return;
     }
+    viewModel.login(_email.text, _password.text);
   }
 }

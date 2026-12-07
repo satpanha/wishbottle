@@ -9,6 +9,7 @@ import '../../features/home/presentation/views/home_view.dart';
 import '../../features/profile/presentation/views/profile_view.dart';
 import '../../features/vision/presentation/views/create_vision_view.dart';
 import '../../features/vision/presentation/views/plan_review_view.dart';
+import '../../features/vision/presentation/views/visions_view.dart';
 import '../di/providers.dart';
 import '../widgets/async_value_view.dart';
 import 'vision_detail_route.dart';
@@ -55,6 +56,7 @@ List<RouteBase> _routes() => [
 
 List<RouteBase> _visionRoutes() => [
   GoRoute(path: 'profile', builder: (_, _) => const ProfileView()),
+  GoRoute(path: 'visions', builder: (_, _) => const VisionsView()),
   GoRoute(path: 'visions/new', builder: (_, _) => const CreateVisionView()),
   _reviewRoute(),
   GoRoute(
