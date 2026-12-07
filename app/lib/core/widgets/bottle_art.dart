@@ -15,6 +15,20 @@ class BottleArt extends StatelessWidget {
     this.fill,
     this.decorative = false,
   });
+
+  factory BottleArt.mascot({Key? key}) => BottleArt(
+    key: key,
+    bottle: Bottle(
+      color: AppColors.sky.toARGB32().toRadixString(16),
+      capacity: 0,
+      balls: 0,
+      isFull: false,
+    ),
+    width: AppSizes.mascotWidth,
+    height: AppSizes.mascotHeight,
+    fill: .4,
+    decorative: true,
+  );
   final Bottle bottle;
   final double width, height;
   final double? fill;
@@ -34,10 +48,7 @@ class BottleArt extends StatelessWidget {
       ),
     );
     if (decorative) return ExcludeSemantics(child: art);
-    return Semantics(
-      label: '${bottle.balls} of ${bottle.capacity} balls',
-      child: art,
-    );
+    return Semantics(label: '${bottle.balls} of ${bottle.capacity} balls', child: art);
   }
 }
 
@@ -85,21 +96,13 @@ class _BottlePainter extends CustomPainter {
     final top = size.height * (.925 - (.925 - .3875) * fraction);
     canvas.save();
     canvas.clipPath(body);
-    canvas.drawRect(
-      Rect.fromLTRB(0, top, size.width, size.height),
-      Paint()..color = liquid,
-    );
+    canvas.drawRect(Rect.fromLTRB(0, top, size.width, size.height), Paint()..color = liquid);
     canvas.restore();
   }
 
   void _cap(Canvas canvas, Size size) => canvas.drawRRect(
     RRect.fromRectAndRadius(
-      Rect.fromLTWH(
-        size.width * .366,
-        size.height * .019,
-        size.width * .267,
-        size.height * .075,
-      ),
+      Rect.fromLTWH(size.width * .366, size.height * .019, size.width * .267, size.height * .075),
       Radius.circular(size.width * .03),
     ),
     Paint()..color = AppColors.gold,
@@ -107,9 +110,7 @@ class _BottlePainter extends CustomPainter {
 
   void _face(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = liquid.computeLuminance() < .25
-          ? AppColors.surface
-          : AppColors.ink;
+      ..color = liquid.computeLuminance() < .25 ? AppColors.surface : AppColors.ink;
     final radius = size.width * .042;
     final eyes = [size.width * .4, size.width * .6];
     for (final x in eyes) {
@@ -146,9 +147,7 @@ class _BottlePainter extends CustomPainter {
       old.bottle.isFull != bottle.isFull;
 
   double get _fraction {
-    final computed = bottle.capacity == 0
-        ? 0.0
-        : bottle.balls / bottle.capacity;
+    final computed = bottle.capacity == 0 ? 0.0 : bottle.balls / bottle.capacity;
     return (fill ?? computed).clamp(0.0, 1.0);
   }
 }

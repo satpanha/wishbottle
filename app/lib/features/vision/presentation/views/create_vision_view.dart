@@ -5,8 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/utils/constants.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/bottle_art.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../domain/vision_draft.dart';
 import '../widgets/plan_form_fields.dart';
+import '../widgets/vision_suggestions.dart';
 import '../vision_state.dart';
 
 class CreateVisionView extends ConsumerStatefulWidget {
@@ -60,19 +65,40 @@ class _CreateVisionViewState extends ConsumerState<CreateVisionView> {
   );
 
   List<Widget> _contents(VisionState state) => [
-    const Text('What would you like to move toward? Small beginnings count.'),
-    const SizedBox(height: 24),
+    _intro,
+    const SizedBox(height: AppSpacing.s18),
     PlanFormFields(
       controllers: _fields,
       enabled: !state.isLoading,
       dateLabel: 'Target date (YYYY-MM-DD)',
       dateError: state.dateError,
+      titleHint: 'Learn guitar',
+      descriptionHint: 'Why does this matter to you?',
+      dateHint: 'YYYY-MM-DD',
     ),
+    VisionSuggestions(enabled: !state.isLoading, onSelected: (title) => _fields.title.text = title),
+    const SizedBox(height: AppSpacing.s24),
     if (state.error != null && state.dateError == null)
       Text(state.error!, semanticsLabel: state.error),
     if (state.isLoading) const Text('Making a kind, practical plan for you…'),
     PrimaryButton(label: 'Make my plan', isLoading: state.isLoading, onPressed: _submit),
   ];
+
+  Widget get _intro => Row(
+    children: [
+      BottleArt.mascot(),
+      const SizedBox(width: AppSpacing.s12),
+      const Expanded(
+        child: AppCard(
+          padding: EdgeInsets.all(AppSpacing.s14),
+          child: Text(
+            'What would you like to move toward? Small beginnings count.',
+            style: AppTextStyles.field,
+          ),
+        ),
+      ),
+    ],
+  );
 
   void _submit() {
     if (!_form.currentState!.validate()) return;

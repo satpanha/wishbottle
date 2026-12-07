@@ -76,11 +76,13 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: 90px large-text overflow RED→GREEN; 2 populated tests and 7 Back tests pass; `flutter analyze` clean; `flutter test` 188 passed. Commit: R08 populated bottles and Today.
 
 ## R09: Finish Create Vision
-- [ ] Acceptance: mascot/message intro, mock-style fields and explicit example-title chips fill an editable title only; target input and all existing validators/pending/error behavior remain; action reachable with keyboard.
+- [x] Acceptance: mascot/message intro, mock-style fields and explicit example-title chips fill an editable title only; target input and all existing validators/pending/error behavior remain; action reachable with keyboard.
 - May change: `app/lib/features/vision/presentation/views/create_vision_view.dart`, `app/lib/features/vision/presentation/widgets/{plan_form_fields,vision_suggestions}.dart`, `app/test/vision/create_redesign_test.dart`.
 - Verify: RED chip/draft tests then G; `flutter test test/vision`; test create/error/loading at 320 width, 2× text and keyboard insets; no hardcoded dates submitted.
 - Depends: R04, R05. Size: three source files and one test.
-- Evidence/commit: pending.
+- R09a reuse subtask: may add a decorative mascot factory to `app/lib/core/widgets/bottle_art.dart` and update `app/lib/features/home/presentation/widgets/first_bottle_card.dart` to call it; avoid duplicating the existing mascot setup in Create.
+- R09b viewport tests: may update `app/test/vision/{fractional_create_flow,target_date_error}_test.dart` to scroll to Make my plan with existing tapT7; preserve request, fractional-score and inline-date-error assertions; split existing test setup to the function cap.
+- Evidence: examples missing RED→GREEN; 3 create tests and 3 request/date tests pass; shared mascot reused; `flutter analyze` clean; `flutter test` 191 passed. Commit: R09 Create Vision redesign.
 
 ## R10: Finish Plan Review and editing surfaces
 - [ ] Acceptance: real feasibility/note/suggested date, outlined missions/tasks and consistent edit dialog; preserve expand/edit/delete confirmations, failed draft retry and Looks good behavior.

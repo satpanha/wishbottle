@@ -6,7 +6,6 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/bottle_art.dart';
 import '../../../../core/widgets/primary_button.dart';
-import '../../../vision/domain/bottle.dart';
 
 class FirstBottleCard extends StatelessWidget {
   const FirstBottleCard({super.key, required this.onCreate});
@@ -18,7 +17,7 @@ class FirstBottleCard extends StatelessWidget {
     decoration: _decoration,
     child: Row(
       children: [
-        _mascot,
+        BottleArt.mascot(),
         const SizedBox(width: AppSpacing.s16),
         Expanded(child: _message),
       ],
@@ -31,26 +30,10 @@ class FirstBottleCard extends StatelessWidget {
     boxShadow: AppShadows.hero,
   );
 
-  Widget get _mascot => BottleArt(
-    bottle: Bottle(
-      color: AppColors.sky.toARGB32().toRadixString(16),
-      capacity: 0,
-      balls: 0,
-      isFull: false,
-    ),
-    width: AppSizes.mascotWidth,
-    height: AppSizes.mascotHeight,
-    fill: .4,
-    decorative: true,
-  );
-
   Widget get _message => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        'Your first bottle',
-        style: AppTextStyles.cardTitle.copyWith(color: AppColors.surface),
-      ),
+      Text('Your first bottle', style: AppTextStyles.cardTitle.copyWith(color: AppColors.surface)),
       const SizedBox(height: AppSpacing.s4),
       Text(
         'Your first bottle starts with a wish. A small goal is a lovely place to begin.',

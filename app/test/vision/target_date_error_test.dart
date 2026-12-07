@@ -4,6 +4,7 @@ import 'package:wish_bottle/core/network/api_exception.dart';
 
 import '../helpers/fake_vision_repository.dart';
 import '../helpers/t6_widget_app.dart';
+import '../helpers/t7_widget_app.dart';
 
 const message = 'Target date must be today or later.';
 const pastDate = '2000-01-01';
@@ -20,8 +21,7 @@ Future<void> _create(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextFormField).first, 'Learn');
   await tester.enterText(find.byType(TextFormField).last, pastDate);
-  await tester.tap(find.text('MAKE MY PLAN'));
-  await tester.pumpAndSettle();
+  await tapT7(tester, find.text('MAKE MY PLAN'));
   expect(fake.draft!.targetDate, pastDate);
   _expectDateError(tester);
 }
