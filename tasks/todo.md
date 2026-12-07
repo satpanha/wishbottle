@@ -17,11 +17,11 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: formatter unchanged; `flutter analyze` clean; `flutter test` 160 passed; source review found no new logic/security risk. Commit: R01 theme adoption.
 
 ## R02: Verify local Nunito
-- [ ] Acceptance: validate five TTF family/weight entries and license; use bundled assets offline, register license at startup, no google_fonts runtime fetch.
+- [x] Acceptance: validate five TTF family/weight entries and license; use bundled assets offline, register license at startup, no google_fonts runtime fetch.
 - May change: `app/assets/fonts/{Nunito-Regular.ttf,Nunito-SemiBold.ttf,Nunito-Bold.ttf,Nunito-ExtraBold.ttf,Nunito-Black.ttf,OFL.txt}`, `app/pubspec.yaml`, `app/lib/core/theme/font_license.dart`, `app/lib/main.dart`, `app/test/theme/font_assets_test.dart`.
 - Verify: G; `flutter test test/theme/font_assets_test.dart`; check loaded asset family/weights and license entry. Offline phone check at R20.
 - Depends: R01. Size: three existing source/config files, one test and existing asset set.
-- Evidence/commit: pending.
+- Evidence: 7 font/license tests passed; `flutter analyze` clean after two test lint fixes; `flutter test --reporter compact` 167 passed. Commit: R02 local Nunito adoption.
 
 ## R03: Adopt shared buttons and label migration
 - [ ] Acceptance: primary/secondary styling, disabled/busy semantics and one-tap actions work; retain existing request/state assertions while adopting uppercase selectors.
