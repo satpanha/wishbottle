@@ -32,11 +32,11 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: missing busy action name reproduced RED, 3 button tests GREEN; semantics handle cleanup fixed; `flutter analyze` clean; `flutter test` 170 passed. Commit: R03 accessible buttons and label migration.
 
 ## R04: Adopt reusable UI primitives
-- [ ] Acceptance: reuse outlined field/card, pills, section headers and tab component; fields expose labels and tabs selected semantics; no new duplicate UI system.
+- [x] Acceptance: reuse outlined field/card, pills, section headers and tab component; fields expose labels and tabs selected semantics; no new duplicate UI system.
 - May change: `app/lib/core/widgets/{app_text_field,app_card,app_pill,section_header,app_bottom_nav}.dart`, `app/test/theme/primitives_test.dart`.
 - Verify: G; `flutter test test/theme/primitives_test.dart`; field validation/error/autofill behavior survives; tab callback reports selected destination; extract methods above 25 lines.
 - Depends: R01, R03. Size: five source files and one component test.
-- Evidence/commit: pending.
+- Evidence: tooltip regression RED→GREEN with 3 primitive tests; field renderer split; `flutter analyze` clean; `flutter test` 173 passed. Commit: R04 shared UI primitives.
 
 ## R05: Verify bottle art and completion regression
 - [ ] Acceptance: reuse BottleArt and existing wrappers; real fill/count/color/semantics remain accurate at 0, partial and full; decorative fill does not imply account progress.
