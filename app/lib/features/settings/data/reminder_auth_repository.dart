@@ -1,5 +1,6 @@
 import '../../auth/domain/auth_repository.dart';
 import '../../auth/domain/user.dart';
+import 'dart:async';
 
 class ReminderAuthRepository implements AuthRepository {
   const ReminderAuthRepository(this.auth, this.cancelReminder);
@@ -19,7 +20,18 @@ class ReminderAuthRepository implements AuthRepository {
   }) => auth.register(email: email, password: password, name: name);
   @override
   Future<void> logout() async {
-    await cancelReminder();
-    await auth.logout();
+    try {
+      await auth.logout();
+    } finally {
+      _cleanup();
+    }
+  }
+
+  void _cleanup() {
+    try {
+      unawaited(cancelReminder().catchError((Object _) {}));
+    } catch (_) {
+      return;
+    }
   }
 }

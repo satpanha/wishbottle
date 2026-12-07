@@ -47,12 +47,13 @@ async function create() {
 
 async function completeAndReflect() {
   await ui.click(`Complete Write one sentence about why this goal matters to you. Goal: ${title}`);
-  await ui.waitText('1 / 12 balls');
   await screenshot('t7-ball-drop.png');
   await reflection();
   await screenshot('t7-reflection.png');
   await ui.fill('Reflection (optional)', 'I showed up for one small step.');
   await ui.click('Save');
+  await ui.waitText('New badges earned!');
+  await ui.click('Keep going');
   await ui.waitText('1 / 12 balls');
 }
 

@@ -1,15 +1,12 @@
-import type { TransactionRunner } from '../../database/transaction-runner.js';
 import { Inject, Injectable } from '@nestjs/common';
-import { DATABASE, TRANSACTION_RUNNER } from '../../common/tokens.js';
+import { DATABASE } from '../../common/tokens.js';
 import type Database from 'better-sqlite3';
-import { PlanRepository } from '../visions/plan.repository.js';
 import type { ActivityPatch, ActivityRow } from './activities.schemas.js';
 
 @Injectable()
 export class ActivitiesRepository {
   constructor(
-    @Inject(TRANSACTION_RUNNER) private readonly transactions: TransactionRunner,@Inject(DATABASE) private readonly db: Database.Database,
-    @Inject(PlanRepository) private readonly plan: PlanRepository) { }
+    @Inject(DATABASE) private readonly db: Database.Database) { }
 
   listForVision(visionId: string) {
     return this.db.prepare(`SELECT a.* FROM activities a JOIN tasks t ON t.id = a.task_id
@@ -30,10 +27,6 @@ export class ActivitiesRepository {
   insert(row: ActivityRow) {
     this.db.prepare('INSERT INTO activities (id, task_id, title, estimated_minutes, position, completed_at) VALUES (?, ?, ?, ?, ?, ?)')
       .run(row.id, row.task_id, row.title, row.estimated_minutes, row.position, row.completed_at);
-  }
-
-  create(row: ActivityRow) {
-    this.transactions.run(() => { this.insert(row); this.plan.reopenTask(row.task_id); });
   }
 
   update(id: string, input: ActivityPatch) {

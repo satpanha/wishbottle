@@ -1,10 +1,9 @@
 import 'dart:async';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wish_bottle/core/di/providers.dart';
 import 'package:wish_bottle/features/settings/domain/reminder_setting.dart';
 import '../helpers/fake_reminder_dependencies.dart';
-import '../helpers/vision_test_container.dart';
+import '../helpers/reminder_test_container.dart';
 
 void main() {
   test('loads 20:00 without requesting permission, enables and persists', _enable);
@@ -14,26 +13,10 @@ void main() {
   test('unsupported platforms do not load storage or call a plugin', _unsupported);
 }
 
-Future<ProviderContainer> _container(
-  FakeSettingsRepository repo,
-  FakeReminderScheduler clock,
-) async {
-  final c = ProviderContainer(
-    overrides: [
-      settingsRepositoryProvider.overrideWithValue(repo),
-      reminderSchedulerProvider.overrideWithValue(clock),
-    ],
-  );
-  addTearDown(c.dispose);
-  c.read(reminderStateProvider);
-  await settleProviders();
-  return c;
-}
-
 Future<void> _enable() async {
   final repo = FakeSettingsRepository();
   final scheduler = FakeReminderScheduler();
-  final c = await _container(repo, scheduler);
+  final c = await reminderContainer(repo, scheduler);
   expect(c.read(reminderStateProvider).setting.hour, 20);
   expect(scheduler.permissionRequests, 0);
   await c.read(reminderViewModelProvider).setEnabled(true);
@@ -45,7 +28,7 @@ Future<void> _enable() async {
 Future<void> _denied() async {
   final repo = FakeSettingsRepository();
   final scheduler = FakeReminderScheduler()..permission = false;
-  final c = await _container(repo, scheduler);
+  final c = await reminderContainer(repo, scheduler);
   await c.read(reminderViewModelProvider).setEnabled(true);
   expect(c.read(reminderStateProvider).setting.enabled, isFalse);
   expect(c.read(reminderStateProvider).message, contains('permission'));
@@ -56,7 +39,7 @@ Future<void> _denied() async {
 Future<void> _time() async {
   final repo = FakeSettingsRepository()..setting = const ReminderSetting(enabled: true);
   final scheduler = FakeReminderScheduler();
-  final c = await _container(repo, scheduler);
+  final c = await reminderContainer(repo, scheduler);
   await c.read(reminderViewModelProvider).changeTime(9, 15);
   expect(scheduler.scheduled.last.hour, 9);
   expect(scheduler.scheduled.last.minute, 15);
@@ -68,7 +51,7 @@ Future<void> _logout() async {
   final pending = Completer<bool>();
   final repo = FakeSettingsRepository();
   final scheduler = FakeReminderScheduler()..requesting = () => pending.future;
-  final c = await _container(repo, scheduler);
+  final c = await reminderContainer(repo, scheduler);
   final enabling = c.read(reminderViewModelProvider).setEnabled(true);
   final logout = c.read(reminderViewModelProvider).logout();
   pending.complete(true);
@@ -82,7 +65,7 @@ Future<void> _logout() async {
 Future<void> _unsupported() async {
   final repo = FakeSettingsRepository();
   final scheduler = FakeReminderScheduler()..available = false;
-  final c = await _container(repo, scheduler);
+  final c = await reminderContainer(repo, scheduler);
   await c.read(reminderViewModelProvider).setEnabled(true);
   await c.read(reminderViewModelProvider).changeTime(8, 0);
   await c.read(reminderViewModelProvider).logout();

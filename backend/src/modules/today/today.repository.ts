@@ -19,7 +19,7 @@ export class TodayRepository {
   completed(userId: string) {
     return this.db.prepare(`SELECT a.completed_at FROM activities a JOIN tasks t ON t.id = a.task_id
       JOIN missions m ON m.id = t.mission_id JOIN visions v ON v.id = m.vision_id
-      WHERE v.user_id = ? AND v.status = 'active' AND a.completed_at IS NOT NULL`)
+      WHERE v.user_id = ? AND a.completed_at IS NOT NULL`)
       .all(userId) as Array<{ completed_at: string; }>;
   }
 }

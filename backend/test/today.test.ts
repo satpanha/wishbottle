@@ -41,7 +41,7 @@ test('today includes completions done early on future tasks in the daily progres
   expect(await today()).toMatchObject({ completedToday: 1, totalToday: 3 });
 });
 
-test('today isolates users and excludes archived and completed visions from items and counts', async () => {
+test('today isolates users and includes archived and completed progress without pending items', async () => {
   const active = await fixture.create();
   const archived = await fixture.create();
   const completed = await fixture.create();
@@ -52,7 +52,7 @@ test('today isolates users and excludes archived and completed visions from item
     fixture.db.prepare('UPDATE activities SET completed_at = ? WHERE id = ?').run(now, firstStep(vision).activity.id);
   }
   const result = await today();
-  expect(result).toMatchObject({ completedToday: 0, totalToday: 2 });
+  expect(result).toMatchObject({ completedToday: 2, totalToday: 4 });
   expect(result.items.map((item) => item.vision.id)).toEqual([active.id, active.id]);
 });
 

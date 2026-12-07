@@ -44,6 +44,7 @@ Future<void> _success() async {
   expect(state.celebration, contains('level 2'));
   expect(state.isBusy, isTrue);
   vm.dismissCompletion();
+  await settleProviders();
   await vm.complete(fake.current.missions.single.tasks.single.activities.single);
   expect(fake.completed, ['activity-1']);
   expect(container.read(visionStateProvider('vision-1')).isBusy, isFalse);
@@ -130,6 +131,7 @@ Future<void> _disposed() async {
       () => changes++,
       () {},
       container.read(achievementSharingProvider),
+      () {},
     ),
   );
   container.listen(provider, (_, _) {});
@@ -163,11 +165,5 @@ CompleteResult _celebrationResult(bool full, bool level) => CompleteResult.fromJ
   ...completionJson,
   'newBadges': <Object>[],
   'user': {'xp': 130, 'level': 2, 'leveledUp': level, 'currentStreak': 1, 'longestStreak': 1},
-  'bottle': {
-    'visionId': 'vision-1',
-    'balls': 1,
-    'capacity': 2,
-    'isFull': full,
-    'justFilled': full,
-  },
+  'bottle': {'visionId': 'vision-1', 'balls': 1, 'capacity': 2, 'isFull': full, 'justFilled': full},
 });

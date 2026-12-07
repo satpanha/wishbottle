@@ -5,8 +5,7 @@ import { PLANNING } from '../../shared/constants.js';
 import { addDays, daysBetween, todayInTimezone, type Clock } from '../../shared/dates.js';
 import { AppError } from '../../shared/errors.js';
 import { OwnershipService } from '../../shared/ownership.service.js';
-import { isComplete } from '../game/game.rules.js';
-import { taskCompletionDate } from '../game/plan-edit.rules.js';
+import { PlanProgressService } from './plan-progress.service.js';
 import type { AiPlanner, Plan, PlanInput } from '../planner/ai-planner.js';
 import { budgetPlanInput } from '../planner/planner-input.js';
 import { validatePlan } from '../planner/planner.schemas.js';
@@ -27,6 +26,7 @@ export class ReplanService {
     private readonly view: VisionsService,
     private readonly users: UsersService,
     private readonly ownership: OwnershipService,
+    private readonly progress: PlanProgressService,
     @Inject(AI_PLANNER) private readonly planner: AiPlanner,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ID_GENERATOR) private readonly id: () => string,
@@ -91,20 +91,6 @@ export class ReplanService {
       score: vision.feasibility_score, note: vision.feasibility_note, suggestedTargetDate: vision.suggested_target_date,
     };
     this.repository.updatePlan(visionId, input.targetDate, feasibility);
-    this.recompute(visionId);
-  }
-
-  private recompute(visionId: string) {
-    const rows = this.visions.planRows(visionId);
-    const at = this.clock().toISOString();
-    for (const task of rows.tasks) {
-      const activities = rows.activities.filter((activity) => activity.task_id === task.id);
-      const counts = { capacity: activities.length, balls: activities.filter((activity) => activity.completed_at !== null).length };
-      this.repository.setTaskCompletion(task.id, taskCompletionDate(counts, task.completed_at, at));
-    }
-    const vision = this.visions.find(visionId);
-    if (isComplete(this.visions.counts(visionId)) || vision.completed_at !== null) {
-      this.repository.markVisionCompleted(visionId, at);
-    }
+    this.progress.refresh(visionId);
   }
 }

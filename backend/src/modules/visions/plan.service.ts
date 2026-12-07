@@ -1,9 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ID_GENERATOR } from '../../common/tokens.js';
+import { ID_GENERATOR, TRANSACTION_RUNNER } from '../../common/tokens.js';
+import type { TransactionRunner } from '../../database/transaction-runner.js';
 import { OwnershipService } from '../../shared/ownership.service.js';
 import { ActivitiesRepository } from '../activities/activities.repository.js';
 import { toMission, toTask } from './visions.mapper.js';
 import { PlanRepository } from './plan.repository.js';
+import { PlanProgressService } from './plan-progress.service.js';
 import type { MissionPatch, TaskInput, TaskPatch } from './visions.schemas.js';
 
 @Injectable()
@@ -13,6 +15,8 @@ export class PlanService {
     @Inject(ActivitiesRepository) private readonly activities: ActivitiesRepository,
     @Inject(OwnershipService) private readonly ownership: OwnershipService,
     @Inject(ID_GENERATOR) private readonly id: () => string,
+    @Inject(TRANSACTION_RUNNER) private readonly transactions: TransactionRunner,
+    private readonly progress: PlanProgressService,
   ) { }
 
   private task(id: string) {
@@ -34,9 +38,12 @@ export class PlanService {
   addTask(userId: string, missionId: string, input: TaskInput) {
     this.ownership.requireOwned('missions', userId, missionId);
     const id = this.id();
-    this.repository.insertTask({
-      id, mission_id: missionId, title: input.title, description: input.description ?? '',
-      due_date: input.dueDate, position: this.repository.nextTaskPosition(missionId), completed_at: null
+    this.transactions.run(() => {
+      this.repository.insertTask({
+        id, mission_id: missionId, title: input.title, description: input.description ?? '',
+        due_date: input.dueDate, position: this.repository.nextTaskPosition(missionId), completed_at: null
+      });
+      this.progress.refreshMission(missionId);
     });
     return this.task(id);
   }
@@ -49,11 +56,19 @@ export class PlanService {
 
   removeMission(userId: string, id: string) {
     this.ownership.requireOwned('missions', userId, id);
-    this.repository.removeMission(id);
+    const visionId = this.repository.findMission(id).vision_id;
+    this.transactions.run(() => {
+      this.repository.removeMission(id);
+      this.progress.refresh(visionId);
+    });
   }
 
   removeTask(userId: string, id: string) {
     this.ownership.requireOwned('tasks', userId, id);
-    this.repository.removeTask(id);
+    const missionId = this.repository.findTask(id).mission_id;
+    this.transactions.run(() => {
+      this.repository.removeTask(id);
+      this.progress.refreshMission(missionId);
+    });
   }
 }

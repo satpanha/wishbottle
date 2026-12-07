@@ -6,8 +6,10 @@ class FakeAchievementSharing implements AchievementSharing {
   bool supportsImages = true;
   final texts = <String>[];
   final images = <Uint8List?>[];
+  Object? failure;
   @override
   Future<ShareOutcome> share(String text, Uint8List? png) async {
+    if (failure != null) throw failure!;
     texts.add(text);
     images.add(png);
     return supportsImages ? ShareOutcome.shared : ShareOutcome.textCopied;

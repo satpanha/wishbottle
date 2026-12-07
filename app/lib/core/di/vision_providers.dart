@@ -27,6 +27,7 @@ typedef _VisionDependencies = ({
   VisionRepository repository,
   void Function() changed,
   void Function() deleted,
+  void Function() reflected,
   void Function(Vision) created,
   AchievementSharing sharing,
 });
@@ -36,6 +37,7 @@ final _visionDependenciesProvider = Provider<_VisionDependencies>(
     sharing: ref.watch(achievementSharingProvider),
     changed: () => ref.invalidate(homeRepositoryProvider),
     deleted: () => ref.read(routerProvider).go('/'),
+    reflected: () => ref.read(profileViewModelProvider).refresh(),
     created: (vision) {
       ref.invalidate(homeRepositoryProvider);
       ref.read(routerProvider).go('/visions/${vision.id}/review');
@@ -62,6 +64,7 @@ final _visionNotifierProvider = NotifierProvider.autoDispose
         wiring.changed,
         wiring.deleted,
         wiring.sharing,
+        wiring.reflected,
       );
     });
 final visionStateProvider = Provider.autoDispose.family<VisionState, String>((ref, id) {

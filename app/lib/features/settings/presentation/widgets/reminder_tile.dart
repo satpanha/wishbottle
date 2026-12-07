@@ -10,16 +10,10 @@ class ReminderTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(reminderStateProvider);
-    final vm = ref.read(reminderViewModelProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SwitchListTile(
-          title: const Text('Reminder'),
-          value: state.setting.enabled,
-          subtitle: Text(state.available ? 'A kind daily nudge' : reminderUnavailable),
-          onChanged: state.available && !state.busy ? vm.setEnabled : null,
-        ),
+        _switch(ref, state),
         if (state.available)
           ListTile(
             title: const Text('Reminder time'),
@@ -28,9 +22,18 @@ class ReminderTile extends ConsumerWidget {
           ),
         if (state.busy) const LinearProgressIndicator(semanticsLabel: 'Updating reminder'),
         if (state.message != null) Text(state.message!),
+        if (state.available && state.message != null)
+          TextButton(onPressed: state.busy ? null : ref.read(reminderViewModelProvider).reconcile,
+            child: const Text('Retry reminder')),
       ],
     );
   }
+
+  Widget _switch(WidgetRef ref, ReminderState state) => SwitchListTile(
+    title: const Text('Reminder'), value: state.setting.enabled,
+    subtitle: Text(state.available ? 'A kind daily nudge' : reminderUnavailable),
+    onChanged: state.available && !state.busy ? ref.read(reminderViewModelProvider).setEnabled : null,
+  );
 
   TimeOfDay _time(ReminderState state) =>
       TimeOfDay(hour: state.setting.hour, minute: state.setting.minute);

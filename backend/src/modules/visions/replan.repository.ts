@@ -23,12 +23,4 @@ export class ReplanRepository {
       .run(targetDate, feasibility.score, feasibility.note, feasibility.suggestedTargetDate, id);
   }
 
-  setTaskCompletion(id: string, completedAt: string | null) {
-    this.db.prepare('UPDATE tasks SET completed_at = ? WHERE id = ?').run(completedAt, id);
-  }
-
-  markVisionCompleted(id: string, at: string) {
-    this.db.prepare("UPDATE visions SET status = 'completed', completed_at = COALESCE(completed_at, ?) WHERE id = ?")
-      .run(at, id);
-  }
 }

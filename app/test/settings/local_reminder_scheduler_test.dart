@@ -11,6 +11,8 @@ import 'package:wish_bottle/features/settings/domain/reminder_setting.dart';
 const _channel = MethodChannel('dexterous.com/flutter/local_notifications');
 const _zoneChannel = MethodChannel('flutter_timezone');
 final _calls = <MethodCall>[];
+var _zone = 'Asia/Phnom_Penh';
+var _permission = true;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +21,8 @@ void main() {
   test('one repeating notification uses device timezone, same id, and generic text', _schedule);
   test('iOS initialization does not request permission before enable', _ios);
   test('desktop scheduler is unavailable and never invokes native methods', _desktop);
+  test('permission status can be checked without prompting again', _status);
+  test('rescheduling after travel uses the new device timezone and same id', _travel);
   test(
     'calendar rollover preserves local reminder time across daylight saving',
     _daylightSaving,
@@ -27,14 +31,16 @@ void main() {
 
 void _setup() {
   _calls.clear();
+  _zone = 'Asia/Phnom_Penh';
+  _permission = true;
   debugDefaultTargetPlatformOverride = TargetPlatform.android;
   AndroidFlutterLocalNotificationsPlugin.registerWith();
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(_channel, (call) async {
     _calls.add(call);
-    return true;
+    return call.method == 'checkPermissions' ? {'isEnabled': _permission} : _permission;
   });
-  messenger.setMockMethodCallHandler(_zoneChannel, (_) async => 'Asia/Phnom_Penh');
+  messenger.setMockMethodCallHandler(_zoneChannel, (_) async => _zone);
 }
 
 void _cleanup() {
@@ -94,4 +100,23 @@ void _daylightSaving() {
   expect(result.day, 8);
   expect(result.hour, 20);
   expect(result.timeZoneOffset, const Duration(hours: -4));
+}
+
+Future<void> _status() async {
+  final scheduler = LocalReminderScheduler(FlutterLocalNotificationsPlugin());
+  expect(await scheduler.hasPermission(), isTrue);
+  _permission = false;
+  expect(await scheduler.hasPermission(), isFalse);
+  expect(_calls.where((call) => call.method.startsWith('request')), isEmpty);
+}
+
+Future<void> _travel() async {
+  final scheduler = LocalReminderScheduler(FlutterLocalNotificationsPlugin());
+  await scheduler.schedule(const ReminderSetting(enabled: true));
+  _zone = 'Europe/Paris';
+  await scheduler.schedule(const ReminderSetting(enabled: true));
+  final payload = _calls.last.arguments as Map<Object?, Object?>;
+  expect(payload['timeZoneName'], 'Europe/Paris');
+  expect(payload['id'], reminderNotificationId);
+  expect(_calls.where((call) => call.method == 'zonedSchedule').length, 2);
 }

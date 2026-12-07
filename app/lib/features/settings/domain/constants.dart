@@ -12,3 +12,4 @@ const reminderDenied =
     'Notification permission was denied. Enable it in device settings to use reminders.';
 const reminderError = 'Unable to update your reminder. Please try again.';
 const reminderUnavailable = 'Reminders are available on Android and iOS.';
+const reminderCleanupRetryDelay = Duration(seconds: 15);

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:typed_data';
 import '../../../core/network/api_exception.dart';
@@ -13,11 +14,18 @@ import '../domain/vision_repository.dart';
 import 'vision_state.dart';
 
 class VisionViewModel extends Notifier<VisionState> {
-  VisionViewModel(this.repository, this.id, this.onChanged, this.onDeleted, this.sharing);
+  VisionViewModel(
+    this.repository,
+    this.id,
+    this.onChanged,
+    this.onDeleted,
+    this.sharing,
+    this.onReflected,
+  );
   final VisionRepository repository;
   final AchievementSharing sharing;
   final String id;
-  final void Function() onChanged, onDeleted;
+  final void Function() onChanged, onDeleted, onReflected;
   Future<void> _operations = Future.value();
 
   @override
@@ -86,10 +94,7 @@ class VisionViewModel extends Notifier<VisionState> {
     await _run(() async {
       final result = await repository.complete(activity.id);
       if (!ref.mounted) return;
-      state = state.copyWith(
-        vision: completedVision(state.vision!, result),
-        completion: result,
-      );
+      state = state.copyWith(vision: completedVision(state.vision!, result), completion: result);
       onChanged();
     }, reload: false);
   }
@@ -98,17 +103,14 @@ class VisionViewModel extends Notifier<VisionState> {
     final result = state.completion;
     if (result == null || state.isSavingReflection) return false;
     final trimmed = text.trim();
-    if (trimmed.isEmpty || trimmed.length > maximumReflectionLength) {
-      state = state.copyWith(
-        reflectionError: 'Write 1–$maximumReflectionLength characters, or skip.',
-      );
-      return false;
-    }
+    if (!_validReflection(trimmed)) return false;
     state = state.copyWith(isSavingReflection: true);
     try {
       await repository.reflect(result.activity.id, trimmed);
       if (!ref.mounted) return false;
       state = state.copyWith(isSavingReflection: false);
+      onChanged();
+      onReflected();
       return true;
     } catch (error) {
       if (ref.mounted) {
@@ -118,8 +120,18 @@ class VisionViewModel extends Notifier<VisionState> {
     }
   }
 
+  bool _validReflection(String text) {
+    if (text.isNotEmpty && text.length <= maximumReflectionLength) return true;
+    state = state.copyWith(
+      reflectionError: 'Write 1–$maximumReflectionLength characters, or skip.',
+    );
+    return false;
+  }
+
   void dismissCompletion() {
-    if (!state.isSavingReflection) state = state.copyWith(clearCompletion: true);
+    if (state.isSavingReflection || state.completion == null) return;
+    state = state.copyWith(clearCompletion: true);
+    unawaited(load());
   }
 
   Future<PlanSaveResult> update(PlanEntry entry) => _mutate(() => repository.update(entry));
@@ -166,10 +178,7 @@ class VisionViewModel extends Notifier<VisionState> {
   }
 
   PlanSaveResult _failure(Object error) {
-    final result = PlanSaveResult(
-      error: errorMessage(error),
-      dateError: targetDateError(error),
-    );
+    final result = PlanSaveResult(error: errorMessage(error), dateError: targetDateError(error));
     if (ref.mounted) state = state.copyWith(error: result.error, dateError: result.dateError);
     return result;
   }

@@ -8,6 +8,8 @@ import '../../features/settings/domain/settings_repository.dart';
 import '../../features/settings/domain/reminder_scheduler.dart';
 import '../../features/settings/presentation/reminder_view_model.dart';
 import '../../features/settings/presentation/reminder_state.dart';
+import '../../features/settings/presentation/reminder_lifecycle_observer.dart';
+import 'dart:async';
 
 final reminderSchedulerProvider = Provider<ReminderScheduler>(
   (ref) => LocalReminderScheduler(FlutterLocalNotificationsPlugin()),
@@ -33,3 +35,12 @@ final reminderViewModelProvider = Provider(
   (ref) =>
       ref.watch(_reminderNotifierProvider(ref.watch(_reminderDependenciesProvider)).notifier),
 );
+
+final reminderLifecycleProvider = Provider((ref) {
+  final observer = ReminderLifecycleObserver(() {
+    if (ref.mounted) unawaited(ref.read(reminderViewModelProvider).reconcile());
+  });
+  observer.start();
+  ref.onDispose(observer.dispose);
+  return observer;
+});

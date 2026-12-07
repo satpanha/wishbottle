@@ -52,7 +52,6 @@ export class PlanRepository {
       .run(input.title ?? null, input.description ?? null, input.dueDate ?? null, id);
   }
 
-  reopenTask(id: string) { this.db.prepare('UPDATE tasks SET completed_at = NULL WHERE id = ?').run(id); }
   removeMission(id: string) { this.db.prepare('DELETE FROM missions WHERE id = ?').run(id); }
   removeTask(id: string) { this.db.prepare('DELETE FROM tasks WHERE id = ?').run(id); }
 }

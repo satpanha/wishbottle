@@ -53,6 +53,18 @@ class LocalReminderScheduler implements ReminderScheduler {
   }
 
   @override
+  Future<bool> hasPermission() async {
+    if (!available) return false;
+    await _initialize();
+    final android = plugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    if (android != null) return await android.areNotificationsEnabled() ?? false;
+    final ios = plugin
+        .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+    return (await ios?.checkPermissions())?.isEnabled ?? false;
+  }
+
+  @override
   Future<void> schedule(ReminderSetting setting) async {
     if (!available) return;
     await _initialize();
@@ -82,22 +94,18 @@ class LocalReminderScheduler implements ReminderScheduler {
 }
 
 tz.TZDateTime nextReminder(tz.TZDateTime now, ReminderSetting setting) {
-  final today = tz.TZDateTime(
-    now.location,
-    now.year,
-    now.month,
-    now.day,
-    setting.hour,
-    setting.minute,
-  );
-  return today.isAfter(now)
-      ? today
-      : tz.TZDateTime(
-          now.location,
-          now.year,
-          now.month,
-          now.day + 1,
-          setting.hour,
-          setting.minute,
-        );
+  var day = DateTime.utc(now.year, now.month, now.day);
+  while (true) {
+    final candidate = tz.TZDateTime(
+      now.location,
+      day.year,
+      day.month,
+      day.day,
+      setting.hour,
+      setting.minute,
+    );
+    final matches = candidate.hour == setting.hour && candidate.minute == setting.minute;
+    if (matches && candidate.isAfter(now)) return candidate;
+    day = DateTime.utc(day.year, day.month, day.day + 1);
+  }
 }
