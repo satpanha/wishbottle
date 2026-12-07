@@ -101,11 +101,11 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: long-description bottle position RED 6817px→GREEN inside 568px viewport at 2×; focused completion/layout test passes; `flutter analyze` clean; `flutter test` 194 passed, including t9 and navigation. Celebration extracted; no eligibility/payload changes. Commit: R11 Vision Detail.
 
 ## R12: Finish reflection and celebration
-- [ ] Acceptance: shared styling, server encouragement/prompt and actual awarded badges; Save/Skip/Keep going and share work unchanged, failed text retained; sheet fits keyboard, dialog scrolls at 2×.
+- [x] Acceptance: shared styling, server encouragement/prompt and actual awarded badges; Save/Skip/Keep going and share work unchanged, failed text retained; sheet fits keyboard, dialog scrolls at 2×.
 - May change: `app/lib/features/complete/presentation/widgets/{reflection_sheet,completion_celebration}.dart`, `app/lib/features/profile/presentation/widgets/celebration_badges.dart`, `app/test/complete/completion_redesign_test.dart`.
 - Verify: RED sheet/dialog regression then G; `flutter test test/complete`; `flutter test test/navigation`; preserve XP/bottle/full/level and one completion request.
 - Depends: R11. Size: three source files and one test.
-- Evidence/commit: pending.
+- Evidence: missing encouragement live region RED→GREEN; 2 narrow/2×/keyboard/failure/badge tests passed; deprecated semantics assertion fixed; `flutter analyze` clean; `flutter test` 196 passed; `npm audit --json` zero vulnerabilities; backend/main diff empty. Commit: R12 reflection and celebration.
 
 ## R13: Finish Profile identity and progress
 - [ ] Acceptance: real initial/name/level, exact XP fraction including zero, paired real streak cards and Profile tab; no fake 6% fill; logout and refresh stay available.
@@ -166,6 +166,6 @@ Paths below are repository-relative; brace groups name individual permitted file
 ## Checkpoints (record without pausing after approval)
 - [x] After R03/R05: font/theme/components/bottle regression evidence recorded.
 - [x] After R06/R08: tabs, populated/empty Home and Today lifecycle evidence recorded.
-- [ ] After R10/R12: plan edits, completion, reflection/celebration evidence recorded.
+- [x] After R10/R12: plan edits, completion, reflection/celebration evidence recorded.
 - [ ] After R14/R16: Profile/reminders, auth decision, async recovery evidence recorded.
 - [ ] After R18/R20: accessibility/motion, final checks, APK and manual gates recorded.

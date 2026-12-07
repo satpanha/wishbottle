@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../profile/presentation/widgets/celebration_badges.dart';
 import '../../domain/complete_result.dart';
 
@@ -17,8 +18,8 @@ class CompletionCelebration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    icon: const Icon(Icons.celebration_outlined),
-    title: Text(message, style: AppTextStyles.profileName),
+    icon: const Icon(Icons.celebration_outlined, color: AppColors.primaryDark),
+    title: Semantics(header: true, child: Text(message, style: AppTextStyles.profileName)),
     scrollable: true,
     content: _content(),
     actions: [
