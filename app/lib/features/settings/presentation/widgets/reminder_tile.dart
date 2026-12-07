@@ -5,7 +5,6 @@ import '../../../../core/di/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/constants.dart';
 import '../reminder_state.dart';
-import '../reminder_view_model.dart';
 
 class ReminderTile extends ConsumerWidget {
   const ReminderTile({super.key});
@@ -13,7 +12,6 @@ class ReminderTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(reminderStateProvider);
-    final vm = ref.read(reminderViewModelProvider);
     return Card(
       color: Colors.white,
       shape: RoundedRectangleBorder(
@@ -24,21 +22,24 @@ class ReminderTile extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Column(
           children: [
-            _toggle(state, vm),
+            _switch(ref, state),
             if (state.available) _timeTile(context, ref, state),
-            if (state.busy) const LinearProgressIndicator(),
+            if (state.busy) const LinearProgressIndicator(semanticsLabel: 'Updating reminder'),
             if (state.message != null) _message(state.message!),
+            if (state.available && state.message != null) _retry(ref, state),
           ],
         ),
       ),
     );
   }
 
-  Widget _toggle(ReminderState state, ReminderViewModel vm) => SwitchListTile(
+  Widget _switch(WidgetRef ref, ReminderState state) => SwitchListTile(
     title: const Text('Reminder', style: TextStyle(fontWeight: FontWeight.w900)),
     subtitle: Text(state.available ? 'A kind daily nudge' : reminderUnavailable),
     value: state.setting.enabled,
-    onChanged: state.available && !state.busy ? vm.setEnabled : null,
+    onChanged: state.available && !state.busy
+        ? ref.read(reminderViewModelProvider).setEnabled
+        : null,
   );
 
   Widget _timeTile(BuildContext context, WidgetRef ref, ReminderState state) => ListTile(
@@ -56,6 +57,11 @@ class ReminderTile extends ConsumerWidget {
   Widget _message(String value) => Padding(
     padding: const EdgeInsets.all(8),
     child: Text(value),
+  );
+
+  Widget _retry(WidgetRef ref, ReminderState state) => TextButton(
+    onPressed: state.busy ? null : ref.read(reminderViewModelProvider).reconcile,
+    child: const Text('Retry reminder'),
   );
 
   TimeOfDay _time(ReminderState state) =>
