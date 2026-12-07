@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../core/di/providers.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../domain/constants.dart';
 
 class ReplanBanner extends ConsumerWidget {
@@ -12,23 +13,17 @@ class ReplanBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(visionStateProvider(visionId));
     if (!state.needsReplan) return const SizedBox.shrink();
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(replanMessage),
-            if (state.isReplanning)
-              const LinearProgressIndicator(semanticsLabel: 'Re-planning'),
-            TextButton(
-              onPressed: state.isBusy
-                  ? null
-                  : ref.read(visionViewModelProvider(visionId)).replan,
-              child: const Text('Re-plan with AI'),
-            ),
-          ],
-        ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(replanMessage),
+          if (state.isReplanning) const LinearProgressIndicator(semanticsLabel: 'Re-planning'),
+          TextButton(
+            onPressed: state.isBusy ? null : ref.read(visionViewModelProvider(visionId)).replan,
+            child: const Text('Re-plan with AI'),
+          ),
+        ],
       ),
     );
   }

@@ -94,11 +94,11 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: narrow title width RED 72px→GREEN ≥160px; 2 redesign and 3 edit/delete tests pass; settled-scroll helper repair preserves all assertions; `flutter analyze` clean; `flutter test` 193 passed. Commit: R10 Plan Review.
 
 ## R11: Finish Vision Detail
-- [ ] Acceptance: readable large real bottle/progress and plan, consistent replan/share actions; preserve eligible-only sharing, busy guards, completion and Back behavior. Extract celebration UI to keep file ≤200 lines.
+- [x] Acceptance: readable large real bottle/progress and plan, consistent replan/share actions; preserve eligible-only sharing, busy guards, completion and Back behavior. Extract celebration UI to keep file ≤200 lines.
 - May change: `app/lib/features/vision/presentation/views/vision_detail_view.dart`, `app/lib/features/vision/presentation/widgets/{completable_plan,vision_actions}.dart`, `app/lib/features/complete/presentation/widgets/completion_celebration.dart`, `app/test/vision/detail_redesign_test.dart`.
 - Verify: G; `flutter test test/vision/detail_redesign_test.dart`; `flutter test test/t9`; `flutter test test/navigation`; narrow/large-text plans and no eligible share/replan mismatch.
 - Depends: R05, R10. Size: four source files and one test.
-- Evidence/commit: pending.
+- Evidence: long-description bottle position RED 6817px→GREEN inside 568px viewport at 2×; focused completion/layout test passes; `flutter analyze` clean; `flutter test` 194 passed, including t9 and navigation. Celebration extracted; no eligibility/payload changes. Commit: R11 Vision Detail.
 
 ## R12: Finish reflection and celebration
 - [ ] Acceptance: shared styling, server encouragement/prompt and actual awarded badges; Save/Skip/Keep going and share work unchanged, failed text retained; sheet fits keyboard, dialog scrolls at 2×.

@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/providers.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../widgets/ball_drop_bottle.dart';
 import '../../../complete/domain/complete_result.dart';
 import '../../../complete/domain/constants.dart';
 import '../../../complete/presentation/widgets/reflection_sheet.dart';
-import '../../../profile/presentation/widgets/celebration_badges.dart';
+import '../../../complete/presentation/widgets/completion_celebration.dart';
 import '../vision_state.dart';
 import '../widgets/completable_plan.dart';
 import '../widgets/bottle_capture.dart';
@@ -53,9 +55,7 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
         _present(after.completion!, after.celebration);
       }
       if (after.shareMessage != null && before?.shareMessage != after.shareMessage) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(after.shareMessage!)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(after.shareMessage!)));
       }
     });
   }
@@ -67,7 +67,7 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
       Expanded(
         child: ListView(
           controller: _scroll,
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.s20),
           children: [
             if (state.vision != null)
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: _content(state)),
@@ -90,17 +90,13 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
   List<Widget> _content(VisionState state) {
     final vision = state.vision!;
     return [
-      Text(vision.title, style: Theme.of(context).textTheme.headlineSmall),
-      Text(vision.description),
-      Text('Target: ${vision.targetDate}'),
       _bottle(state),
-      Center(
-        child: Text(
-          '${vision.bottle.balls} / ${vision.bottle.capacity} balls',
-          key: const ValueKey('detail-progress'),
-        ),
-      ),
-      const SizedBox(height: 16),
+      _progress(state),
+      const SizedBox(height: AppSpacing.s16),
+      Semantics(header: true, child: Text(vision.title, style: AppTextStyles.profileName)),
+      Text(vision.description, style: AppTextStyles.body),
+      Text('Target: ${vision.targetDate}', style: AppTextStyles.meta),
+      const SizedBox(height: AppSpacing.s16),
       ShareAchievementButton(visionId: _id, capture: _capture.png),
       ReplanBanner(visionId: _id),
       CompletablePlan(
@@ -110,6 +106,14 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
       ),
     ];
   }
+
+  Widget _progress(VisionState state) => Center(
+    child: Text(
+      '${state.vision!.bottle.balls} / ${state.vision!.bottle.capacity} balls',
+      key: const ValueKey('detail-progress'),
+      style: AppTextStyles.cardTitle,
+    ),
+  );
 
   Widget _bottle(VisionState state) => Center(
     child: RepaintBoundary(
@@ -122,9 +126,7 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
     try {
       await _animateDrop();
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('+${result.xpGained} XP')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('+${result.xpGained} XP')));
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
@@ -150,27 +152,10 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
 
   Future<void> _celebrate(String message, CompleteResult result) => showDialog<void>(
     context: context,
-    builder: (context) => AlertDialog(
-      icon: const Icon(Icons.celebration_outlined),
-      title: Text(message),
-      scrollable: true,
-      content: _celebrationContent(result),
-      actions: [
-        ShareAchievementButton(visionId: _id, capture: _capture.png),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Keep going'),
-        ),
-      ],
+    builder: (_) => CompletionCelebration(
+      message: message,
+      result: result,
+      shareAction: ShareAchievementButton(visionId: _id, capture: _capture.png),
     ),
-  );
-
-  Widget _celebrationContent(CompleteResult result) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const Text('Look at the progress you made, one small step at a time.'),
-      if (result.newBadges.isNotEmpty) CelebrationBadges(badges: result.newBadges),
-    ],
   );
 }
