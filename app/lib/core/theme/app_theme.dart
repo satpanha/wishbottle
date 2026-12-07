@@ -19,8 +19,19 @@ ThemeData appTheme() {
     textSelectionTheme: _textSelectionTheme,
     dividerTheme: _dividerTheme,
     progressIndicatorTheme: _progressTheme,
+    dialogTheme: _dialogTheme,
   );
 }
+
+const _dialogTheme = DialogThemeData(
+  backgroundColor: AppColors.surface,
+  surfaceTintColor: AppColors.transparent,
+  elevation: 0,
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(AppRadii.card)),
+    side: AppBorder.side,
+  ),
+);
 
 const _scheme = ColorScheme.light(
   primary: AppColors.primary,
@@ -91,23 +102,15 @@ final _filledButtonStyle = FilledButton.styleFrom(
   disabledBackgroundColor: AppColors.fieldFill,
   disabledForegroundColor: AppColors.inkDisabled,
   minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
-  padding: const EdgeInsets.symmetric(
-    horizontal: AppSpacing.s16,
-    vertical: AppSpacing.s14,
-  ),
+  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s14),
   textStyle: AppTextStyles.button,
-  shape: RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(AppRadii.card),
-  ),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.card)),
 );
 
 final _inputTheme = InputDecorationTheme(
   filled: true,
   fillColor: AppColors.fieldFill,
-  contentPadding: const EdgeInsets.symmetric(
-    horizontal: AppSpacing.s16,
-    vertical: AppSpacing.s16,
-  ),
+  contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s16),
   hintStyle: AppTextStyles.field.copyWith(color: AppColors.inkMuted),
   errorStyle: AppTextStyles.smallMeta.copyWith(color: AppColors.error),
   border: _border(AppColors.border),

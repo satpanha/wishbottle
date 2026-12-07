@@ -85,11 +85,13 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: examples missing RED→GREEN; 3 create tests and 3 request/date tests pass; shared mascot reused; `flutter analyze` clean; `flutter test` 191 passed. Commit: R09 Create Vision redesign.
 
 ## R10: Finish Plan Review and editing surfaces
-- [ ] Acceptance: real feasibility/note/suggested date, outlined missions/tasks and consistent edit dialog; preserve expand/edit/delete confirmations, failed draft retry and Looks good behavior.
+- [x] Acceptance: real feasibility/note/suggested date, outlined missions/tasks and consistent edit dialog; preserve expand/edit/delete confirmations, failed draft retry and Looks good behavior.
 - May change: `app/lib/features/vision/presentation/views/plan_review_view.dart`, `app/lib/features/vision/presentation/widgets/{plan_tree,plan_entry_dialog}.dart`, `app/test/vision/review_redesign_test.dart`.
 - Verify: RED layout/accessibility regression where needed then G; `flutter test test/vision`; verify long plan hierarchy at 320 width/2× text and draft after failure.
 - Depends: R09. Size: three source files and one test.
-- Evidence/commit: pending.
+- R10a shared dialog style: may also set the existing dialog theme in `app/lib/core/theme/app_theme.dart` so edit, delete and celebration dialogs share white surfaces and the approved radius/border.
+- R10b verified test repair: may update `app/test/vision/vision_flow_test.dart` to use the existing settled-scroll tap helper; the relocated edit action was tapped outside the viewport before layout settled. Preserve every edit, validation and deletion assertion.
+- Evidence: narrow title width RED 72px→GREEN ≥160px; 2 redesign and 3 edit/delete tests pass; settled-scroll helper repair preserves all assertions; `flutter analyze` clean; `flutter test` 193 passed. Commit: R10 Plan Review.
 
 ## R11: Finish Vision Detail
 - [ ] Acceptance: readable large real bottle/progress and plan, consistent replan/share actions; preserve eligible-only sharing, busy guards, completion and Back behavior. Extract celebration UI to keep file ≤200 lines.

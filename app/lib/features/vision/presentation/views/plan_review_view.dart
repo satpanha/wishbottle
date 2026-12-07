@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/providers.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../domain/vision.dart';
 import '../../domain/plan_entry.dart';
 import '../vision_state.dart';
@@ -41,18 +44,20 @@ class _PlanReviewViewState extends ConsumerState<PlanReviewView> {
           icon: const Icon(Icons.arrow_back),
         ),
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            if (state.isLoading) const LinearProgressIndicator(semanticsLabel: 'Loading plan'),
-            if (state.error != null) _error(ref, state.error!),
-            if (state.vision != null) ..._plan(context, state),
-          ],
-        ),
-      ),
+      body: _body(state),
     );
   }
+
+  Widget _body(VisionState state) => SafeArea(
+    child: ListView(
+      padding: const EdgeInsets.all(AppSpacing.s20),
+      children: [
+        if (state.isLoading) const LinearProgressIndicator(semanticsLabel: 'Loading plan'),
+        if (state.error != null) _error(ref, state.error!),
+        if (state.vision != null) ..._plan(context, state),
+      ],
+    ),
+  );
 
   Widget _error(WidgetRef ref, String error) => Column(
     children: [
@@ -67,21 +72,27 @@ class _PlanReviewViewState extends ConsumerState<PlanReviewView> {
   List<Widget> _plan(BuildContext context, VisionState state) {
     final vision = state.vision!;
     return [
-      Text(vision.title, style: Theme.of(context).textTheme.headlineSmall),
-      Text(vision.description),
-      Text('Target: ${vision.targetDate}'),
-      Align(
-        alignment: Alignment.centerRight,
-        child: PlanEntryActions(entry: PlanEntry.vision(vision), visionId: visionId),
-      ),
-      _feasibility(context, vision),
-      Text('${vision.bottle.balls} / ${vision.bottle.capacity} balls'),
+      ..._heading(vision),
+      _feasibility(vision),
+      const SizedBox(height: AppSpacing.s12),
+      Text('${vision.bottle.balls} / ${vision.bottle.capacity} balls', style: AppTextStyles.link),
       _detailButton(context, state.isBusy),
       PlanTree(missions: vision.missions, visionId: visionId),
       const SizedBox(height: 24),
       PrimaryButton(label: 'Looks good', onPressed: state.isLoading || _leaving ? null : _accept),
     ];
   }
+
+  List<Widget> _heading(Vision vision) => [
+    Semantics(header: true, child: Text(vision.title, style: AppTextStyles.profileName)),
+    Text(vision.description, style: AppTextStyles.body),
+    Text('Target: ${vision.targetDate}', style: AppTextStyles.meta),
+    Align(
+      alignment: Alignment.centerRight,
+      child: PlanEntryActions(entry: PlanEntry.vision(vision), visionId: visionId),
+    ),
+    const SizedBox(height: AppSpacing.s12),
+  ];
 
   Widget _detailButton(BuildContext context, bool busy) => TextButton.icon(
     onPressed: busy
@@ -93,21 +104,15 @@ class _PlanReviewViewState extends ConsumerState<PlanReviewView> {
     label: const Text('View bottle'),
   );
 
-  Widget _feasibility(BuildContext context, Vision vision) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Feasibility: ${vision.feasibility.score}/100',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          Text(vision.feasibility.note),
-          if (vision.feasibility.suggestedTargetDate != null)
-            Text('Suggested target: ${vision.feasibility.suggestedTargetDate}'),
-        ],
-      ),
+  Widget _feasibility(Vision vision) => AppCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Feasibility: ${vision.feasibility.score}/100', style: AppTextStyles.cardTitle),
+        Text(vision.feasibility.note),
+        if (vision.feasibility.suggestedTargetDate != null)
+          Text('Suggested target: ${vision.feasibility.suggestedTargetDate}'),
+      ],
     ),
   );
 }

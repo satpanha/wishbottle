@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_card.dart';
+
 import '../../domain/mission.dart';
 import '../../domain/task.dart';
 import '../../domain/activity.dart';
@@ -20,35 +24,56 @@ class PlanTree extends StatelessWidget {
     ],
   );
 
-  Widget _mission(Mission mission) => Card(
-    child: ExpansionTile(
-      key: PageStorageKey(mission.id),
-      title: Text(mission.title),
-      subtitle: Text('${mission.startDate} – ${mission.endDate}\n${mission.description}'),
-      children: [
-        _actions(PlanEntry.mission(mission)),
-        for (final task in mission.tasks) _task(task),
-      ],
+  Widget _mission(Mission mission) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.s12),
+    child: AppCard(
+      padding: EdgeInsets.zero,
+      child: ExpansionTile(
+        key: PageStorageKey(mission.id),
+        shape: const Border(),
+        collapsedShape: const Border(),
+        title: Text(mission.title, style: AppTextStyles.cardTitle),
+        subtitle: Text(
+          '${mission.startDate} – ${mission.endDate}\n${mission.description}',
+          style: AppTextStyles.meta,
+        ),
+        children: [
+          _actions(PlanEntry.mission(mission)),
+          for (final task in mission.tasks) _task(task),
+        ],
+      ),
     ),
   );
 
   Widget _task(Task task) => ExpansionTile(
     key: PageStorageKey(task.id),
-    title: Text(task.title),
-    subtitle: Text('Due ${task.dueDate}\n${task.description}'),
+    title: Text(task.title, style: AppTextStyles.field),
+    subtitle: Text('Due ${task.dueDate}\n${task.description}', style: AppTextStyles.meta),
     children: [
       _actions(PlanEntry.task(task)),
       for (final activity in task.activities) _activity(activity),
     ],
   );
 
-  Widget _activity(Activity activity) => ListTile(
-    title: Text(activity.title),
-    subtitle: Text('${activity.estimatedMinutes} min'),
-    leading: Icon(
-      activity.completedAt == null ? Icons.circle_outlined : Icons.check_circle_outline,
+  Widget _activity(Activity activity) => Padding(
+    padding: const EdgeInsets.all(AppSpacing.s16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _activityTitle(activity),
+        const SizedBox(height: AppSpacing.s4),
+        Text('${activity.estimatedMinutes} min', style: AppTextStyles.meta),
+        Align(alignment: Alignment.centerRight, child: _actions(PlanEntry.activity(activity))),
+      ],
     ),
-    trailing: _actions(PlanEntry.activity(activity)),
+  );
+
+  Widget _activityTitle(Activity activity) => Row(
+    children: [
+      Icon(activity.completedAt == null ? Icons.circle_outlined : Icons.check_circle_outline),
+      const SizedBox(width: AppSpacing.s8),
+      Expanded(child: Text(activity.title, style: AppTextStyles.body)),
+    ],
   );
 
   Widget _actions(PlanEntry entry) => PlanEntryActions(entry: entry, visionId: visionId);

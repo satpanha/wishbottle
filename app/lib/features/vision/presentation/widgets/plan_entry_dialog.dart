@@ -36,19 +36,21 @@ class _PlanEntryDialogState extends State<PlanEntryDialog> {
         width: formWidth,
         child: SingleChildScrollView(child: _content()),
       ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        PrimaryButton(
-          label: _result?.succeeded == false ? 'Retry' : 'Save',
-          isLoading: _saving,
-          onPressed: _save,
-        ),
-      ],
+      actions: _actions,
     ),
   );
+
+  List<Widget> get _actions => [
+    TextButton(
+      onPressed: _saving ? null : () => Navigator.pop(context),
+      child: const Text('Cancel'),
+    ),
+    PrimaryButton(
+      label: _result?.succeeded == false ? 'Retry' : 'Save',
+      isLoading: _saving,
+      onPressed: _save,
+    ),
+  ];
 
   Widget _content() => Form(
     key: _form,
