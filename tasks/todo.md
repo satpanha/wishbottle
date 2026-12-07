@@ -1,0 +1,158 @@
+# Wish Bottle redesign tasks
+
+Status: approved; BUILD started. Auth presentation task R15 remains gated.
+Source: SPEC-ui-redesign.md; order/dependencies: tasks/plan.md.
+Every task below is PM-named under the mission. All boxes start unchecked.
+Common gate G: from app/, `dart format <changed Dart files>`, `flutter analyze`,
+`flutter test`; from root, `git diff --check`; inspect/stage only task paths and
+commit once. Use RED→GREEN for behavioral changes. Record exact results here.
+May change for every task also includes its own evidence/checklist in this file.
+Paths below are repository-relative; brace groups name individual permitted files.
+
+## R01: Adopt the existing theme
+- [x] Acceptance: review/reuse AppColors/AppTextStyles/AppShadows/AppTokens and appTheme; retain mock roles, no new dependencies, no rebuild of working styles.
+- May change: `app/lib/core/theme/{app_colors,app_text_styles,app_shadows,app_tokens,app_theme}.dart`; planning files `SPEC-ui-redesign.md`, `tasks/{plan,todo,audit}.md` for the initial approved commit.
+- Verify: G; existing `flutter test test/theme/app_theme_test.dart`; compare theme values with all four decoded mock styles.
+- Depends: PM approval. Size: five existing source files plus planning artifacts.
+- Evidence: formatter unchanged; `flutter analyze` clean; `flutter test` 160 passed; source review found no new logic/security risk. Commit: R01 theme adoption.
+
+## R02: Verify local Nunito
+- [ ] Acceptance: validate five TTF family/weight entries and license; use bundled assets offline, register license at startup, no google_fonts runtime fetch.
+- May change: `app/assets/fonts/{Nunito-Regular.ttf,Nunito-SemiBold.ttf,Nunito-Bold.ttf,Nunito-ExtraBold.ttf,Nunito-Black.ttf,OFL.txt}`, `app/pubspec.yaml`, `app/lib/core/theme/font_license.dart`, `app/lib/main.dart`, `app/test/theme/font_assets_test.dart`.
+- Verify: G; `flutter test test/theme/font_assets_test.dart`; check loaded asset family/weights and license entry. Offline phone check at R20.
+- Depends: R01. Size: three existing source/config files, one test and existing asset set.
+- Evidence/commit: pending.
+
+## R03: Adopt shared buttons and label migration
+- [ ] Acceptance: primary/secondary styling, disabled/busy semantics and one-tap actions work; retain existing request/state assertions while adopting uppercase selectors.
+- May change: `app/lib/core/widgets/primary_button.dart`, `app/test/theme/button_test.dart`, `app/test/widget_test.dart` and the existing label-only test edits listed next.
+- Exact existing test paths: `app/test/complete/completion_flow_test.dart`, `app/test/profile/profile_flow_test.dart`, `app/test/navigation/{home_bottle_navigation,today_completion_navigation,today_navigation_lifecycle}_test.dart`, `app/test/vision/{edit_draft,fractional_create_flow,looks_good,target_date_error,vision_flow}_test.dart`.
+- Verify: G; `flutter test test/theme/button_test.dart`; full suite retains validation, completion, retry and session regressions. No changes to auth behavior.
+- Depends: R01. Size exception: existing cross-feature label migration is one mechanical dependency of the shared button.
+- Evidence/commit: pending.
+
+## R04: Adopt reusable UI primitives
+- [ ] Acceptance: reuse outlined field/card, pills, section headers and tab component; fields expose labels and tabs selected semantics; no new duplicate UI system.
+- May change: `app/lib/core/widgets/{app_text_field,app_card,app_pill,section_header,app_bottom_nav}.dart`, `app/test/theme/primitives_test.dart`.
+- Verify: G; `flutter test test/theme/primitives_test.dart`; field validation/error/autofill behavior survives; tab callback reports selected destination; extract methods above 25 lines.
+- Depends: R01, R03. Size: five source files and one component test.
+- Evidence/commit: pending.
+
+## R05: Verify bottle art and completion regression
+- [ ] Acceptance: reuse BottleArt and existing wrappers; real fill/count/color/semantics remain accurate at 0, partial and full; decorative fill does not imply account progress.
+- May change: `app/lib/core/widgets/bottle_art.dart`, `app/lib/features/home/presentation/widgets/bottle_widget.dart`, `app/lib/widgets/ball_drop_bottle.dart`, `app/test/theme/{bottle_art_test,app_theme_test}.dart`.
+- Verify: G; `flutter test test/theme`; `flutter test test/complete/completion_flow_test.dart`; adopt original component test after its dependencies are tracked; split test bodies to the 25-line cap.
+- Depends: R01, R04. Size: three existing source files and two tests.
+- Evidence/commit: pending.
+
+## R06: Wire Home, Visions and Profile tabs
+- [ ] Acceptance: all three tabs navigate and expose selected state; new `/visions` uses existing Home state/refresh with real cards, counts and detail links; existing Back/completion routes survive.
+- May change: `app/lib/core/routing/app_router.dart` (route list only; authRedirect untouched), `app/lib/core/widgets/app_tab_navigation.dart`, `app/lib/features/vision/presentation/views/visions_view.dart`, `app/lib/features/home/presentation/views/home_view.dart`, `app/lib/features/profile/presentation/views/profile_view.dart`, `app/test/navigation/redesign_tabs_test.dart`.
+- Verify: RED tab/list tests then G; `flutter test test/navigation`; loading/error/empty/populated Visions plus long titles at 320 width/2× text. No auth policy edits.
+- Depends: R04. Size: route, tab wrapper, three views and navigation test; keep route refactor minimal.
+- Evidence/commit: pending.
+
+## R07: Finish Home header and first-bottle state
+- [ ] Acceptance: real streak/level/XP pills and name; empty account shows purple mascot CTA; no sample name/date/stats, fake locks or duplicate controls; preserve refresh.
+- May change: `app/lib/features/home/presentation/views/home_view.dart`, `app/lib/features/home/presentation/widgets/{home_header,first_bottle_card}.dart`, `app/test/home/home_view_test.dart`.
+- Verify: RED actual-data/empty-CTA tests then G; `flutter test test/home`; verify CTA opens create; narrow and 2× layouts with long name.
+- Depends: R05, R06. Size: three source files and existing test.
+- Evidence/commit: pending.
+
+## R08: Finish bottles and Today rows
+- [ ] Acceptance: retain horizontal real bottles, count semantics and detail taps; Today displays server date/completed/total/minutes; completion guard/refresh preserved, kind empty copy.
+- May change: `app/lib/features/home/presentation/widgets/{bottle_list,today_list}.dart`, `app/test/home/populated_home_test.dart`, `app/test/navigation/today_completion_navigation_test.dart`.
+- Verify: RED real-data/layout tests then G; `flutter test test/home`; `flutter test test/navigation`; long cards/activities at 320 width and 2× text.
+- Depends: R07. Size: two source files and two tests.
+- Evidence/commit: pending.
+
+## R09: Finish Create Vision
+- [ ] Acceptance: mascot/message intro, mock-style fields and explicit example-title chips fill an editable title only; target input and all existing validators/pending/error behavior remain; action reachable with keyboard.
+- May change: `app/lib/features/vision/presentation/views/create_vision_view.dart`, `app/lib/features/vision/presentation/widgets/{plan_form_fields,vision_suggestions}.dart`, `app/test/vision/create_redesign_test.dart`.
+- Verify: RED chip/draft tests then G; `flutter test test/vision`; test create/error/loading at 320 width, 2× text and keyboard insets; no hardcoded dates submitted.
+- Depends: R04, R05. Size: three source files and one test.
+- Evidence/commit: pending.
+
+## R10: Finish Plan Review and editing surfaces
+- [ ] Acceptance: real feasibility/note/suggested date, outlined missions/tasks and consistent edit dialog; preserve expand/edit/delete confirmations, failed draft retry and Looks good behavior.
+- May change: `app/lib/features/vision/presentation/views/plan_review_view.dart`, `app/lib/features/vision/presentation/widgets/{plan_tree,plan_entry_dialog}.dart`, `app/test/vision/review_redesign_test.dart`.
+- Verify: RED layout/accessibility regression where needed then G; `flutter test test/vision`; verify long plan hierarchy at 320 width/2× text and draft after failure.
+- Depends: R09. Size: three source files and one test.
+- Evidence/commit: pending.
+
+## R11: Finish Vision Detail
+- [ ] Acceptance: readable large real bottle/progress and plan, consistent replan/share actions; preserve eligible-only sharing, busy guards, completion and Back behavior. Extract celebration UI to keep file ≤200 lines.
+- May change: `app/lib/features/vision/presentation/views/vision_detail_view.dart`, `app/lib/features/vision/presentation/widgets/{completable_plan,vision_actions}.dart`, `app/lib/features/complete/presentation/widgets/completion_celebration.dart`, `app/test/vision/detail_redesign_test.dart`.
+- Verify: G; `flutter test test/vision/detail_redesign_test.dart`; `flutter test test/t9`; `flutter test test/navigation`; narrow/large-text plans and no eligible share/replan mismatch.
+- Depends: R05, R10. Size: four source files and one test.
+- Evidence/commit: pending.
+
+## R12: Finish reflection and celebration
+- [ ] Acceptance: shared styling, server encouragement/prompt and actual awarded badges; Save/Skip/Keep going and share work unchanged, failed text retained; sheet fits keyboard, dialog scrolls at 2×.
+- May change: `app/lib/features/complete/presentation/widgets/{reflection_sheet,completion_celebration}.dart`, `app/lib/features/profile/presentation/widgets/celebration_badges.dart`, `app/test/complete/completion_redesign_test.dart`.
+- Verify: RED sheet/dialog regression then G; `flutter test test/complete`; `flutter test test/navigation`; preserve XP/bottle/full/level and one completion request.
+- Depends: R11. Size: three source files and one test.
+- Evidence/commit: pending.
+
+## R13: Finish Profile identity and progress
+- [ ] Acceptance: real initial/name/level, exact XP fraction including zero, paired real streak cards and Profile tab; no fake 6% fill; logout and refresh stay available.
+- May change: `app/lib/features/profile/presentation/views/profile_view.dart`, `app/lib/features/profile/presentation/widgets/{profile_header,profile_streaks}.dart`, `app/test/profile/profile_view_test.dart`.
+- Verify: RED long-name/zero-XP/layout test then G; `flutter test test/profile`; 320 width/2× text and post-completion shared state.
+- Depends: R06. Size: three source files and one test.
+- Evidence/commit: pending.
+
+## R14: Finish badges and reminder grouping
+- [ ] Acceptance: responsive mock-style badge grid with earned/locked text/dates and unknown badges preserved; grouped reminder/time reflects saved settings with pending/unavailable/retry states unchanged.
+- May change: `app/lib/features/profile/presentation/widgets/profile_badge_grid.dart`, `app/lib/features/settings/presentation/widgets/reminder_tile.dart`, `app/test/profile/badge_layout_test.dart`, `app/test/settings/reminder_tile_test.dart`.
+- Verify: RED large-text badge/reminder tests then G; `flutter test test/profile`; `flutter test test/settings`; permission and scheduling behavior remain existing ViewModel responsibilities.
+- Depends: R13. Size: two source files and two tests.
+- Evidence/commit: pending.
+
+## R15: Style login/sign up only with explicit scope resolution
+- [ ] Acceptance: PM permits presentation-only auth edits first; shared mascot/auth frame and secondary switch follow mock; validation/submission/autofill/password/error/session/redirect behavior unchanged.
+- May change only after permission: `app/lib/features/auth/presentation/widgets/{auth_form,auth_header}.dart`, `app/test/widget_test.dart`, `app/test/auth/auth_layout_test.dart`. No auth data/domain/ViewModel/storage/network edits.
+- Verify: G; `flutter test test/widget_test.dart`; `flutter test test/auth`; keyboard/320 width/2× text, pending and generic-error regressions. Stop if auth behavior must change.
+- Depends: R04, R05 and explicit answer to pending auth question. Size: two source files and two tests.
+- Evidence/commit: gated; if excluded, record as PM-deferred, never falsely tick as implemented.
+
+## R16: Unify async state presentation
+- [ ] Acceptance: reusable operation labels/loading and safe error/retry visuals; empty/error/loading states across all destinations remain readable/announced with drafts preserved; no API text leakage.
+- May change: `app/lib/core/widgets/async_value_view.dart`, `app/lib/core/widgets/app_status_view.dart`, `app/test/redesign/async_states_test.dart`.
+- Verify: RED loading/error/retry semantics tests then G; `flutter test test/redesign/async_states_test.dart`; cover common shared boundary, retain feature-specific pending/draft tests.
+- Depends: R06–R15 (or recorded PM exclusion). Size: two source files and one test.
+- Evidence/commit: pending.
+
+## R17: Review shared accessibility and contrast
+- [ ] Acceptance: labels/focus/selected state and ≥48 logical-pixel targets; non-decorative control/icon contrast passes while pale decoration stays; no information conveyed by color alone.
+- May change: `app/lib/core/theme/app_colors.dart`, `app/lib/core/widgets/{app_bottom_nav,app_text_field,app_pill}.dart`, `app/test/redesign/accessibility_test.dart`.
+- Verify: RED verified semantics/contrast regression then G; `flutter test test/redesign/accessibility_test.dart`; Flutter accessibility guidelines and focus activation, document any native-only checks.
+- Depends: R16. Size: four source files and one test.
+- Evidence/commit: pending.
+
+## R18: Respect reduced motion
+- [ ] Acceptance: MediaQuery.disableAnimations avoids nonessential drop/scroll/tab motion but still presents real completion/XP/reflection/celebration once; no pending transition hangs.
+- May change: `app/lib/features/vision/presentation/views/vision_detail_view.dart`, `app/lib/core/widgets/app_bottom_nav.dart`, `app/lib/widgets/ball_drop_bottle.dart`, `app/test/complete/reduced_motion_test.dart`.
+- Verify: RED reduced-motion completion test then G; `flutter test test/complete`; explicit regular-motion regression and tab motion test.
+- Depends: R12, R17. Size: three source files and one test.
+- Evidence/commit: pending.
+
+## R19: Verify combined layouts and real-data journey
+- [ ] Acceptance: all mocked and inferred screens fit specified viewports/text scales and keyboard; different account names/dates/counts render correctly; create→review→complete→reflect→Profile→Visions remains connected.
+- May change: `app/test/redesign/{responsive_journey_test,runtime_helpers}.dart`, existing `app/test/browser/{browser_actions,integration_browser_smoke}.mjs` only if needed for changed UI selectors, `tasks/visual-review.md` and `tasks/screenshots/`.
+- Verify: G; `flutter test test/redesign`; runtime mock/app screenshots at 390×844 plus narrow/2× evidence; existing browser flow against disposable QA backend if available, never alter backend source.
+- Depends: R18. Size: up to four test/helper files plus evidence; screen fixes stay in their owning task/subtask with explicit file list.
+- Evidence/commit: pending; screenshots and real-phone runs have not happened.
+
+## R20: Final review and debug APK
+- [ ] Acceptance: @code-review-and-quality, @accessibility-engineering, @security-and-hardening applied; Critical/High in-scope findings fixed and rechecked, otherwise STOP; final analysis/tests/debug APK and backend diff evidenced.
+- May change: `tasks/review.md`, `tasks/todo.md`, `SPEC-ui-redesign.md` Status line after gates pass; record concrete files for any scoped repair subtask before editing, never backend/API/auth behavior.
+- Verify: G; from app/, `flutter build apk --debug`; from root, `git diff main -- backend/`; from backend/, `npm audit --json`. Report exact outputs and longest function/file; do not call blocked/failing checks passed.
+- Depends: R19. Size: report/status only unless a separately scoped repair is required.
+- Evidence/commit: pending; include real-phone checklist and PM-operated rollback instructions.
+
+## Checkpoints (record without pausing after approval)
+- [ ] After R03/R05: font/theme/components/bottle regression evidence recorded.
+- [ ] After R06/R08: tabs, populated/empty Home and Today lifecycle evidence recorded.
+- [ ] After R10/R12: plan edits, completion, reflection/celebration evidence recorded.
+- [ ] After R14/R16: Profile/reminders, auth decision, async recovery evidence recorded.
+- [ ] After R18/R20: accessibility/motion, final checks, APK and manual gates recorded.
