@@ -34,6 +34,7 @@ Future<void> _browserBack(WidgetTester tester) async {
   await tapT7(tester, find.text('Learn').first);
   api.completed = true;
   await _restoreHome(tester);
+  await showHomeTop(tester);
   expect(find.text('Your bottles'), findsOneWidget);
   expect(find.text('1 / 1 balls'), findsOneWidget);
   await showToday(tester);

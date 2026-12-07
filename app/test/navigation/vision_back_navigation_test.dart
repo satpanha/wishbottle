@@ -28,6 +28,7 @@ Future<void> _back(WidgetTester tester) async {
   final loadsBefore = api.requests.where((request) => request.path == '/today').length;
   api.completed = true;
   await tapT7(tester, find.byTooltip('Back'));
+  await showHomeTop(tester);
   expect(find.text('Your bottles'), findsOneWidget);
   expect(find.text('1 / 1 balls'), findsOneWidget);
   await showToday(tester);

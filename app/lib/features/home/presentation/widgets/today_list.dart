@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/section_header.dart';
+
 import '../../../today/domain/today_result.dart';
 import '../../../today/domain/today_item.dart';
 
@@ -19,10 +23,12 @@ class _TodayListState extends State<TodayList> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text('Today', style: Theme.of(context).textTheme.headlineSmall),
-      Text(
-        '${widget.today.completedToday} of ${widget.today.totalToday} steps completed · ${widget.today.date}',
+      SectionHeader(
+        title: 'Today',
+        subtitle:
+            '${widget.today.completedToday} of ${widget.today.totalToday} steps completed · ${widget.today.date}',
       ),
+      const SizedBox(height: AppSpacing.s12),
       if (widget.today.items.isEmpty)
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 24),
@@ -34,18 +40,21 @@ class _TodayListState extends State<TodayList> {
     ],
   );
 
-  Widget _item(TodayItem item) => Card(
-    child: ListTile(
-      leading: const Icon(Icons.circle_outlined),
-      title: Text(item.activity.title),
-      subtitle: Text(
-        '${item.vision.title} · ${item.task.title} · ${item.activity.estimatedMinutes} min',
-      ),
-      trailing: IconButton(
-        tooltip: 'Complete ${item.activity.title}',
-        onPressed: _opening ? null : () => _open(item),
-        icon: const Icon(Icons.check_circle_outline),
-      ),
+  Widget _item(TodayItem item) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.s12),
+    child: AppCard(padding: EdgeInsets.zero, child: _tile(item)),
+  );
+
+  Widget _tile(TodayItem item) => ListTile(
+    leading: const Icon(Icons.circle_outlined),
+    title: Text(item.activity.title),
+    subtitle: Text(
+      '${item.vision.title} · ${item.task.title} · ${item.activity.estimatedMinutes} min',
+    ),
+    trailing: IconButton(
+      tooltip: 'Complete ${item.activity.title}',
+      onPressed: _opening ? null : () => _open(item),
+      icon: const Icon(Icons.check_circle_outline),
     ),
   );
 

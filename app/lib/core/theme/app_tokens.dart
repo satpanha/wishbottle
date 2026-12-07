@@ -34,6 +34,8 @@ abstract final class AppSizes {
   static const avatar = 72.0;
   static const mascotWidth = 92.0;
   static const mascotHeight = 124.0;
+  static const bottleCardWidth = 180.0;
+  static const bottleCardTextHeight = 96.0;
   static const badge = 64.0;
   static const pathNode = 72.0;
   static const xpBarHeight = 16.0;
@@ -53,12 +55,6 @@ abstract final class AppMotion {
 }
 
 abstract final class AppBorder {
-  static const side = BorderSide(
-    color: AppColors.border,
-    width: AppSizes.borderWidth,
-  );
-  static const focusedSide = BorderSide(
-    color: AppColors.primary,
-    width: AppSizes.borderWidth,
-  );
+  static const side = BorderSide(color: AppColors.border, width: AppSizes.borderWidth);
+  static const focusedSide = BorderSide(color: AppColors.primary, width: AppSizes.borderWidth);
 }

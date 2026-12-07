@@ -67,11 +67,13 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: missing XP/start action and 320px/2× overflow reproduced and fixed; 7 Home tests pass; viewport repairs retain assertions; all 30 flow regressions pass; `flutter analyze` clean; `flutter test` 186 passed. Commit: R07 Home redesign.
 
 ## R08: Finish bottles and Today rows
-- [ ] Acceptance: retain horizontal real bottles, count semantics and detail taps; Today displays server date/completed/total/minutes; completion guard/refresh preserved, kind empty copy.
+- [x] Acceptance: retain horizontal real bottles, count semantics and detail taps; Today displays server date/completed/total/minutes; completion guard/refresh preserved, kind empty copy.
 - May change: `app/lib/features/home/presentation/widgets/{bottle_list,today_list}.dart`, `app/test/home/populated_home_test.dart`, `app/test/navigation/today_completion_navigation_test.dart`.
 - Verify: RED real-data/layout tests then G; `flutter test test/home`; `flutter test test/navigation`; long cards/activities at 320 width and 2× text.
 - Depends: R07. Size: two source files and two tests.
-- Evidence/commit: pending.
+- R08a responsive tokens: may add bottle-card width and scaled text allowance in `app/lib/core/theme/app_tokens.dart` to fix the reproduced large-text overflow.
+- R08b verified viewport repair: may change `app/test/navigation/{navigation_route_lifecycle,vision_back_navigation}_test.dart` to show Home top before existing header/progress assertions after Back.
+- Evidence: 90px large-text overflow RED→GREEN; 2 populated tests and 7 Back tests pass; `flutter analyze` clean; `flutter test` 188 passed. Commit: R08 populated bottles and Today.
 
 ## R09: Finish Create Vision
 - [ ] Acceptance: mascot/message intro, mock-style fields and explicit example-title chips fill an editable title only; target input and all existing validators/pending/error behavior remain; action reachable with keyboard.
@@ -159,7 +161,7 @@ Paths below are repository-relative; brace groups name individual permitted file
 
 ## Checkpoints (record without pausing after approval)
 - [x] After R03/R05: font/theme/components/bottle regression evidence recorded.
-- [ ] After R06/R08: tabs, populated/empty Home and Today lifecycle evidence recorded.
+- [x] After R06/R08: tabs, populated/empty Home and Today lifecycle evidence recorded.
 - [ ] After R10/R12: plan edits, completion, reflection/celebration evidence recorded.
 - [ ] After R14/R16: Profile/reminders, auth decision, async recovery evidence recorded.
 - [ ] After R18/R20: accessibility/motion, final checks, APK and manual gates recorded.
