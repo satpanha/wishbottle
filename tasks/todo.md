@@ -39,11 +39,12 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: tooltip regression RED→GREEN with 3 primitive tests; field renderer split; `flutter analyze` clean; `flutter test` 173 passed. Commit: R04 shared UI primitives.
 
 ## R05: Verify bottle art and completion regression
-- [ ] Acceptance: reuse BottleArt and existing wrappers; real fill/count/color/semantics remain accurate at 0, partial and full; decorative fill does not imply account progress.
+- [x] Acceptance: reuse BottleArt and existing wrappers; real fill/count/color/semantics remain accurate at 0, partial and full; decorative fill does not imply account progress.
 - May change: `app/lib/core/widgets/bottle_art.dart`, `app/lib/features/home/presentation/widgets/bottle_widget.dart`, `app/lib/widgets/ball_drop_bottle.dart`, `app/test/theme/{bottle_art_test,app_theme_test}.dart`.
 - Verify: G; `flutter test test/theme`; `flutter test test/complete/completion_flow_test.dart`; adopt original component test after its dependencies are tracked; split test bodies to the 25-line cap.
 - Depends: R01, R04. Size: three existing source files and two tests.
-- Evidence/commit: pending.
+- R05a quality subtask: may also create `app/test/theme/theme_harness.dart` to share the test scaffold between the two R05 test files and keep functions within 25 lines.
+- Evidence: 6 bottle tests and all 25 component tests passed; original assertions retained in split test functions; `flutter analyze` clean; `flutter test` 179 passed. Commit: R05 bottle artwork adoption.
 
 ## R06: Wire Home, Visions and Profile tabs
 - [ ] Acceptance: all three tabs navigate and expose selected state; new `/visions` uses existing Home state/refresh with real cards, counts and detail links; existing Back/completion routes survive.
@@ -151,7 +152,7 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence/commit: pending; include real-phone checklist and PM-operated rollback instructions.
 
 ## Checkpoints (record without pausing after approval)
-- [ ] After R03/R05: font/theme/components/bottle regression evidence recorded.
+- [x] After R03/R05: font/theme/components/bottle regression evidence recorded.
 - [ ] After R06/R08: tabs, populated/empty Home and Today lifecycle evidence recorded.
 - [ ] After R10/R12: plan edits, completion, reflection/celebration evidence recorded.
 - [ ] After R14/R16: Profile/reminders, auth decision, async recovery evidence recorded.

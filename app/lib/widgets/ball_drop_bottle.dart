@@ -1,13 +1,18 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme/app_colors.dart';
 import '../core/utils/constants.dart';
 import '../features/complete/domain/constants.dart';
 import '../features/home/presentation/widgets/bottle_widget.dart';
 import '../features/vision/domain/bottle.dart';
 
 class BallDropBottle extends StatelessWidget {
-  const BallDropBottle({super.key, required this.bottle, required this.animation});
+  const BallDropBottle({
+    super.key,
+    required this.bottle,
+    required this.animation,
+  });
   final Bottle bottle;
   final Animation<double> animation;
 
@@ -65,9 +70,7 @@ class BallDropBottle extends StatelessWidget {
     height: radius * 2,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: Color(
-        int.tryParse(bottle.color.replaceFirst('#', 'ff'), radix: 16) ?? 0xff7772b5,
-      ).withValues(alpha: .85),
+      color: AppColors.fromHex(bottle.color).withValues(alpha: .85),
     ),
   );
 }
