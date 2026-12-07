@@ -68,3 +68,19 @@ Future<void> waitForCompletionRequest(WidgetTester tester, List<RequestOptions> 
     await tester.pump(const Duration(milliseconds: 50));
   }
 }
+
+Future<void> showHomeTop(WidgetTester tester) async {
+  final view = tester.state<ScrollableState>(find.byType(Scrollable).first);
+  view.position.jumpTo(view.position.minScrollExtent);
+  await tester.pumpAndSettle();
+}
+
+Future<void> showToday(WidgetTester tester) async {
+  await showHomeTop(tester);
+  await tester.scrollUntilVisible(
+    find.text('Today'),
+    150,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.pumpAndSettle();
+}

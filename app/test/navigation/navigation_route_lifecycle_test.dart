@@ -10,22 +10,10 @@ import '../helpers/stub_adapter.dart';
 import '../helpers/t7_widget_app.dart';
 
 void main() {
-  testWidgets(
-    'reopening a Home bottle loads Detail without completing an activity',
-    _reopen,
-  );
-  testWidgets(
-    'rapid Home bottle taps open one Detail and Back returns fresh Home',
-    _rapidBottle,
-  );
-  testWidgets(
-    'browser Back from Detail refreshes Home bottles and Today',
-    _browserBack,
-  );
-  testWidgets(
-    'browser Back during a Today request ignores its late presentation',
-    _lateToday,
-  );
+  testWidgets('reopening a Home bottle loads Detail without completing an activity', _reopen);
+  testWidgets('rapid Home bottle taps open one Detail and Back returns fresh Home', _rapidBottle);
+  testWidgets('browser Back from Detail refreshes Home bottles and Today', _browserBack);
+  testWidgets('browser Back during a Today request ignores its late presentation', _lateToday);
 }
 
 Future<void> _reopen(WidgetTester tester) async {
@@ -38,10 +26,7 @@ Future<void> _reopen(WidgetTester tester) async {
   expect(find.text('Plan review'), findsNothing);
   expect(find.text('Edit plan'), findsOneWidget);
   expect(find.byTooltip('Completed Read'), findsOneWidget);
-  expect(
-    api.requests.where((request) => request.path.endsWith('/complete')),
-    isEmpty,
-  );
+  expect(api.requests.where((request) => request.path.endsWith('/complete')), isEmpty);
 }
 
 Future<void> _browserBack(WidgetTester tester) async {
@@ -51,6 +36,7 @@ Future<void> _browserBack(WidgetTester tester) async {
   await _restoreHome(tester);
   expect(find.text('Your bottles'), findsOneWidget);
   expect(find.text('1 / 1 balls'), findsOneWidget);
+  await showToday(tester);
   expect(find.text('1 of 1 steps completed · 2026-12-01'), findsOneWidget);
 }
 
@@ -75,7 +61,7 @@ Future<void> _lateToday(WidgetTester tester) async {
     tester,
     configure: (dio) => delayCompletion(dio, pending, requests),
   );
-  await tester.ensureVisible(find.byTooltip('Complete Read'));
+  await showToday(tester);
   await tester.pumpAndSettle();
   await tester.tap(find.byTooltip('Complete Read'));
   await waitForCompletionRequest(tester, requests);
@@ -84,6 +70,7 @@ Future<void> _lateToday(WidgetTester tester) async {
   await _restoreHome(tester);
   pending.complete(jsonResponse(completionJson));
   await tester.pumpAndSettle();
+  await showHomeTop(tester);
   expect(find.text('Your bottles'), findsOneWidget);
   expect(find.text('1 / 1 balls'), findsOneWidget);
   expect(find.byType(ReflectionSheet), findsNothing);

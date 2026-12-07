@@ -15,14 +15,8 @@ import '../helpers/t7_widget_app.dart';
 import '../helpers/fake_reminder_dependencies.dart';
 
 void main() {
-  testWidgets(
-    'Home and Profile share live completion progress without a manual reload',
-    _progress,
-  );
-  testWidgets(
-    'Profile refresh also updates the Home header without a Home reload',
-    _refreshHome,
-  );
+  testWidgets('Home and Profile share live completion progress without a manual reload', _progress);
+  testWidgets('Profile refresh also updates the Home header without a Home reload', _refreshHome);
   testWidgets('Profile logout clears secure storage and session and returns to Login', _logout);
   testWidgets('new badges share the existing combined celebration dialog', _celebration);
   testWidgets('two new badges show their titles and shared catalog icons together', _twoBadges);
@@ -58,6 +52,7 @@ Future<void> _progress(WidgetTester tester) async {
   await tapT7(tester, find.byTooltip('Complete Read'));
   await tapT7(tester, find.text('Skip'));
   await tapT7(tester, find.text('Keep going'));
+  await showHomeTop(tester);
   expect(find.text('Level 3'), findsOneWidget);
   expect(find.text('4-day streak'), findsOneWidget);
   await tapT7(tester, find.byTooltip('Profile'));

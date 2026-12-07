@@ -30,6 +30,7 @@ Future<void> _back(WidgetTester tester) async {
   await tapT7(tester, find.byTooltip('Back'));
   expect(find.text('Your bottles'), findsOneWidget);
   expect(find.text('1 / 1 balls'), findsOneWidget);
+  await showToday(tester);
   expect(find.text('1 of 1 steps completed · 2026-12-01'), findsOneWidget);
   expect(
     api.requests.where((request) => request.path == '/today').length,
@@ -47,5 +48,6 @@ Future<void> _complete(WidgetTester tester) async {
   await tapT7(tester, find.byTooltip('Back'));
   expect(find.text('Your bottles'), findsOneWidget);
   expect(find.text('1 / 1 balls'), findsOneWidget);
+  await showToday(tester);
   expect(find.text('1 of 1 steps completed · 2026-12-01'), findsOneWidget);
 }

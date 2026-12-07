@@ -32,6 +32,8 @@ abstract final class AppSizes {
   static const tapTarget = 44.0;
   static const navItemHeight = 52.0;
   static const avatar = 72.0;
+  static const mascotWidth = 92.0;
+  static const mascotHeight = 124.0;
   static const badge = 64.0;
   static const pathNode = 72.0;
   static const xpBarHeight = 16.0;

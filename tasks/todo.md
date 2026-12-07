@@ -56,11 +56,15 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: missing tabs RED→GREEN; fixed nav height and viewport-aware test; all 18 navigation tests passed; `flutter analyze` clean; `flutter test` 182 passed; router auth code unchanged. Commit: R06 tabs and Visions.
 
 ## R07: Finish Home header and first-bottle state
-- [ ] Acceptance: real streak/level/XP pills and name; empty account shows purple mascot CTA; no sample name/date/stats, fake locks or duplicate controls; preserve refresh.
+- [x] Acceptance: real streak/level/XP pills and name; empty account shows purple mascot CTA; no sample name/date/stats, fake locks or duplicate controls; preserve refresh.
 - May change: `app/lib/features/home/presentation/views/home_view.dart`, `app/lib/features/home/presentation/widgets/{home_header,first_bottle_card}.dart`, `app/test/home/home_view_test.dart`.
 - Verify: RED actual-data/empty-CTA tests then G; `flutter test test/home`; verify CTA opens create; narrow and 2× layouts with long name.
 - Depends: R05, R06. Size: three source files and existing test.
-- Evidence/commit: pending.
+- R07a design constants: may also add the mock mascot width/height in `app/lib/core/theme/app_tokens.dart` for reuse by Home and Create.
+- R07b verified repair: may also change `app/lib/core/widgets/app_pill.dart`; the 320px/2× text test reproduces unbounded stat-label overflow. Make text flexible without reducing text scale.
+- R07c verified test repair: may update `app/test/navigation/navigation_route_lifecycle_test.dart` to build/scroll the lazily rendered Today row before the delayed-request tap; assertions unchanged.
+- R07d verified viewport-test repair: may change `app/test/helpers/t7_widget_app.dart`, `app/test/navigation/{today_completion_navigation,today_navigation_lifecycle,vision_back_navigation}_test.dart`, `app/test/complete/completion_flow_test.dart`, `app/test/profile/profile_flow_test.dart`; scroll to each section before existing assertions, preserving API/session/progress assertions.
+- Evidence: missing XP/start action and 320px/2× overflow reproduced and fixed; 7 Home tests pass; viewport repairs retain assertions; all 30 flow regressions pass; `flutter analyze` clean; `flutter test` 186 passed. Commit: R07 Home redesign.
 
 ## R08: Finish bottles and Today rows
 - [ ] Acceptance: retain horizontal real bottles, count semantics and detail taps; Today displays server date/completed/total/minutes; completion guard/refresh preserved, kind empty copy.

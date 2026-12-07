@@ -28,13 +28,17 @@ class AppPill extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadii.pill),
       border: Border.all(color: AppColors.border, width: AppSizes.borderWidth),
     ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: AppSizes.pillIcon, color: iconColor),
-        const SizedBox(width: AppSpacing.s6),
-        Text(label, style: AppTextStyles.pill.copyWith(color: color)),
-      ],
-    ),
+    child: _content,
+  );
+
+  Widget get _content => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: AppSizes.pillIcon, color: iconColor),
+      const SizedBox(width: AppSpacing.s6),
+      Flexible(
+        child: Text(label, style: AppTextStyles.pill.copyWith(color: color)),
+      ),
+    ],
   );
 }

@@ -26,6 +26,7 @@ Future<void> _slow(WidgetTester tester) async {
   final pending = Completer<ResponseBody>();
   final requests = <RequestOptions>[];
   await pumpCompletionHome(tester, configure: (dio) => delayCompletion(dio, pending, requests));
+  await showToday(tester);
   final check = find.byTooltip('Complete Read');
   await tester.ensureVisible(check);
   await tester.pumpAndSettle();
