@@ -21,9 +21,9 @@ Future<void> _doubleTap(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
-  await tester.ensureVisible(find.text('Looks good'));
-  await tester.tap(find.text('Looks good'));
-  await tester.tap(find.text('Looks good'));
+  await tester.ensureVisible(find.text('LOOKS GOOD'));
+  await tester.tap(find.text('LOOKS GOOD'));
+  await tester.tap(find.text('LOOKS GOOD'));
   await tester.pumpAndSettle();
   expect(router.navigations, 1);
   expect(find.text('Home'), findsOneWidget);

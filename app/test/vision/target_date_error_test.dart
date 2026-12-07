@@ -20,7 +20,7 @@ Future<void> _create(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextFormField).first, 'Learn');
   await tester.enterText(find.byType(TextFormField).last, pastDate);
-  await tester.tap(find.text('Make my plan'));
+  await tester.tap(find.text('MAKE MY PLAN'));
   await tester.pumpAndSettle();
   expect(fake.draft!.targetDate, pastDate);
   _expectDateError(tester);
@@ -34,7 +34,7 @@ Future<void> _edit(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextFormField).last, pastDate);
   fake.failure = const ApiException(message, statusCode: 400);
-  await tester.tap(find.text('Save'));
+  await tester.tap(find.text('SAVE'));
   await tester.pumpAndSettle();
   expect(fake.updated.single.date, pastDate);
   expect(find.byType(AlertDialog), findsOneWidget);

@@ -87,7 +87,7 @@ Future<void> _refreshHome(WidgetTester tester) async {
 Future<void> _logout(WidgetTester tester) async {
   final storage = await _pump(tester, ProfileApi());
   await tapT7(tester, find.byTooltip('Profile'));
-  await tapT7(tester, find.text('Log out'));
+  await tapT7(tester, find.text('LOG OUT'));
   expect(storage.token, isNull);
   expect(find.text('Welcome back'), findsOneWidget);
   final container = ProviderScope.containerOf(tester.element(find.byType(App)), listen: false);

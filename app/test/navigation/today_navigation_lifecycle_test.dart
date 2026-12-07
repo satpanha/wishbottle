@@ -70,7 +70,7 @@ Future<void> _reflection401(WidgetTester tester) async {
   await tapT7(tester, find.byTooltip('Complete Read'));
   api.reflectionFailure = 401;
   await tester.enterText(find.byType(TextFormField), 'I showed up.');
-  await tapT7(tester, find.text('Save'));
+  await tapT7(tester, find.text('SAVE'));
   _expectSignedOut(tester, storage);
 }
 

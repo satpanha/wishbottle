@@ -24,12 +24,12 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: 7 font/license tests passed; `flutter analyze` clean after two test lint fixes; `flutter test --reporter compact` 167 passed. Commit: R02 local Nunito adoption.
 
 ## R03: Adopt shared buttons and label migration
-- [ ] Acceptance: primary/secondary styling, disabled/busy semantics and one-tap actions work; retain existing request/state assertions while adopting uppercase selectors.
+- [x] Acceptance: primary/secondary styling, disabled/busy semantics and one-tap actions work; retain existing request/state assertions while adopting uppercase selectors.
 - May change: `app/lib/core/widgets/primary_button.dart`, `app/test/theme/button_test.dart`, `app/test/widget_test.dart` and the existing label-only test edits listed next.
 - Exact existing test paths: `app/test/complete/completion_flow_test.dart`, `app/test/profile/profile_flow_test.dart`, `app/test/navigation/{home_bottle_navigation,today_completion_navigation,today_navigation_lifecycle}_test.dart`, `app/test/vision/{edit_draft,fractional_create_flow,looks_good,target_date_error,vision_flow}_test.dart`.
 - Verify: G; `flutter test test/theme/button_test.dart`; full suite retains validation, completion, retry and session regressions. No changes to auth behavior.
 - Depends: R01. Size exception: existing cross-feature label migration is one mechanical dependency of the shared button.
-- Evidence/commit: pending.
+- Evidence: missing busy action name reproduced RED, 3 button tests GREEN; semantics handle cleanup fixed; `flutter analyze` clean; `flutter test` 170 passed. Commit: R03 accessible buttons and label migration.
 
 ## R04: Adopt reusable UI primitives
 - [ ] Acceptance: reuse outlined field/card, pills, section headers and tab component; fields expose labels and tabs selected semantics; no new duplicate UI system.

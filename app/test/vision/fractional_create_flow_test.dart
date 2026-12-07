@@ -31,7 +31,7 @@ Future<void> _create(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextFormField).first, 'Learn');
   await tester.enterText(find.byType(TextFormField).last, '2026-12-31');
-  await tester.tap(find.text('Make my plan'));
+  await tester.tap(find.text('MAKE MY PLAN'));
   await tester.pumpAndSettle();
   expect(adapter.requests.where((r) => r.path == '/visions' && r.method == 'POST'), hasLength(1));
   expect(find.text('Plan review'), findsOneWidget);

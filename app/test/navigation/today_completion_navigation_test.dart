@@ -37,7 +37,7 @@ Future<void> _skip(WidgetTester tester) async {
 Future<void> _save(WidgetTester tester) async {
   final api = await _complete(tester);
   await tester.enterText(find.byType(TextFormField), '  I made a start.  ');
-  await tapT7(tester, find.text('Save'));
+  await tapT7(tester, find.text('SAVE'));
   expect(_requests(api, '/reflection').single.data, {'text': 'I made a start.'});
   await tapT7(tester, find.text('Keep going'));
   _expectHome();

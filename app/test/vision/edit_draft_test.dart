@@ -26,7 +26,7 @@ Future<void> _retry(WidgetTester tester) async {
   final fake = FakeVisionRepository();
   await _open(tester, fake);
   fake.failure = const ApiException('SQL private detail', statusCode: 503);
-  await tester.tap(find.text('Save'));
+  await tester.tap(find.text('SAVE'));
   await tester.pumpAndSettle();
   expect(find.byType(AlertDialog), findsOneWidget);
   expect(find.text('My draft'), findsOneWidget);
@@ -36,7 +36,7 @@ Future<void> _retry(WidgetTester tester) async {
   );
   expect(find.textContaining('SQL'), findsNothing);
   fake.failure = null;
-  await tester.tap(find.text('Retry'));
+  await tester.tap(find.text('RETRY'));
   await tester.pumpAndSettle();
   expect(fake.updated, hasLength(2));
   expect(fake.updated.last.title, fake.updated.first.title);
@@ -49,7 +49,7 @@ Future<void> _pending(WidgetTester tester) async {
   final pending = Completer<void>();
   final fake = FakeVisionRepository()..saving = () => pending.future;
   await _open(tester, fake);
-  await tester.tap(find.text('Save'));
+  await tester.tap(find.text('SAVE'));
   await tester.pump();
   expect(find.byType(AlertDialog), findsOneWidget);
   expect(find.text('My draft'), findsOneWidget);
@@ -63,7 +63,7 @@ Future<void> _cancel(WidgetTester tester) async {
   final fake = FakeVisionRepository();
   await _open(tester, fake);
   fake.failure = StateError('private');
-  await tester.tap(find.text('Save'));
+  await tester.tap(find.text('SAVE'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Cancel'));
   await tester.pumpAndSettle();

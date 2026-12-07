@@ -37,12 +37,12 @@ Future<void> _pump(WidgetTester tester, FakeAuthRepository fake) async {
 Future<void> _validation(WidgetTester tester) async {
   final fake = FakeAuthRepository();
   await _pump(tester, fake);
-  await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+  await tester.tap(find.widgetWithText(FilledButton, 'LOG IN'));
   await tester.pumpAndSettle();
   expect(find.text('Enter your email.'), findsOneWidget);
   expect(find.text('Enter your password.'), findsOneWidget);
   await tester.enterText(find.byType(TextFormField).first, 'invalid');
-  await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+  await tester.tap(find.widgetWithText(FilledButton, 'LOG IN'));
   await tester.pumpAndSettle();
   expect(find.text('Enter a valid email address.'), findsOneWidget);
   expect(fake.loginCalls, 0);
@@ -53,7 +53,7 @@ Future<void> _apiError(WidgetTester tester) async {
   await _pump(tester, fake);
   await tester.enterText(find.byType(TextFormField).first, 'kind@example.com');
   await tester.enterText(find.byType(TextFormField).last, 'incorrect');
-  await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+  await tester.tap(find.widgetWithText(FilledButton, 'LOG IN'));
   await tester.pumpAndSettle();
   expect(find.text('invalid email or password'), findsOneWidget);
   expect(fake.loginCalls, 1);
@@ -64,14 +64,14 @@ Future<void> _register(WidgetTester tester) async {
   await _pump(tester, fake);
   await tester.tap(find.text('New here? Create an account'));
   await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+  await tester.tap(find.widgetWithText(FilledButton, 'CREATE ACCOUNT'));
   await tester.pumpAndSettle();
   expect(find.text('Enter your name.'), findsOneWidget);
   expect(find.text('Use at least 8 characters.'), findsOneWidget);
   await tester.enterText(find.byType(TextFormField).at(0), 'Kind');
   await tester.enterText(find.byType(TextFormField).at(1), 'kind@example.com');
   await tester.enterText(find.byType(TextFormField).at(2), 'password');
-  await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+  await tester.tap(find.widgetWithText(FilledButton, 'CREATE ACCOUNT'));
   await tester.pumpAndSettle();
   expect(fake.registerCalls, 1);
   expect(find.text('Your bottles'), findsOneWidget);

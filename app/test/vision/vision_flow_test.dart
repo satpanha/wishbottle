@@ -30,12 +30,12 @@ Future<void> _create(WidgetTester tester) async {
   final fake = FakeVisionRepository()..creating = () => pending.future;
   await pumpT6(tester, fake);
   await _tap(tester, find.text('Create vision'));
-  await _tap(tester, find.text('Make my plan'));
+  await _tap(tester, find.text('MAKE MY PLAN'));
   expect(find.text('Enter a title.'), findsOneWidget);
   expect(find.text('Use a valid date: YYYY-MM-DD.'), findsOneWidget);
   await tester.enterText(find.byType(TextFormField).at(0), 'Learn');
   await tester.enterText(find.byType(TextFormField).at(2), '2026-12-31');
-  await tester.tap(find.text('Make my plan'));
+  await tester.tap(find.text('MAKE MY PLAN'));
   await tester.pump();
   expect(find.text('Making a kind, practical plan for you…'), findsOneWidget);
   pending.complete(fake.current);
@@ -43,7 +43,7 @@ Future<void> _create(WidgetTester tester) async {
   expect(find.text('Feasibility: 80/100'), findsOneWidget);
   await _expand(tester);
   expect(find.text('Read'), findsOneWidget);
-  await _tap(tester, find.text('Looks good'));
+  await _tap(tester, find.text('LOOKS GOOD'));
   expect(find.text('Your bottles'), findsOneWidget);
 }
 
@@ -64,11 +64,11 @@ Future<void> _editAndDelete(WidgetTester tester) async {
   await _tap(tester, find.byTooltip('Edit Read'));
   await tester.enterText(find.byType(TextFormField).first, 'Practice');
   await tester.enterText(find.byType(TextFormField).last, '31');
-  await _tap(tester, find.text('Save'));
+  await _tap(tester, find.text('SAVE'));
   expect(find.text('Choose 5–30 minutes.'), findsOneWidget);
   await tester.enterText(find.byType(TextFormField).last, '15');
   fake.current = _changedVision();
-  await _tap(tester, find.text('Save'));
+  await _tap(tester, find.text('SAVE'));
   expect(fake.updated.single.title, 'Practice');
   expect(fake.updated.single.minutes, 15);
   await _deleteActivity(tester, fake);
@@ -113,7 +113,7 @@ Future<void> _editParentNodes(WidgetTester tester) async {
     await _tap(tester, find.byTooltip('Edit $title'));
     await tester.enterText(find.byType(TextFormField).first, 'Updated $title');
     await tester.enterText(find.byType(TextFormField).at(1), 'A kinder description');
-    await _tap(tester, find.text('Save'));
+    await _tap(tester, find.text('SAVE'));
     expect(fake.updated.last.title, 'Updated $title');
     expect(fake.updated.last.description, 'A kinder description');
   }

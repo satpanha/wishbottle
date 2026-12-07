@@ -26,7 +26,7 @@ Future<void> _save(WidgetTester tester) async {
   expect(find.text(completionJson['encouragement'] as String), findsOneWidget);
   expect(find.text(completionJson['reflectionPrompt'] as String), findsOneWidget);
   await tester.enterText(find.byType(TextFormField), '  I took a small step.  ');
-  await tapT7(tester, find.text('Save'));
+  await tapT7(tester, find.text('SAVE'));
   final request = api.requests.where((request) => request.path.endsWith('/reflection')).single;
   expect(request.method, 'POST');
   expect(request.data, {'text': 'I took a small step.'});
@@ -82,15 +82,15 @@ Future<void> _reflectionFailure(WidgetTester tester) async {
   final api = await pumpT7(tester)
     ..reflectionFailure = 400;
   await completeT7(tester);
-  await tapT7(tester, find.text('Save'));
+  await tapT7(tester, find.text('SAVE'));
   expect(find.text('Write 1–1000 characters, or skip.'), findsOneWidget);
   expect(_posts(api, '/reflection'), 0);
   await tester.enterText(find.byType(TextFormField), 'I showed up.');
-  await tapT7(tester, find.text('Save'));
+  await tapT7(tester, find.text('SAVE'));
   expect(find.text('Please try again.'), findsOneWidget);
   expect(find.byType(ReflectionSheet), findsOneWidget);
   api.reflectionFailure = null;
-  await tapT7(tester, find.text('Save'));
+  await tapT7(tester, find.text('SAVE'));
   expect(_posts(api, '/complete'), 1);
   expect(_posts(api, '/reflection'), 2);
   expect(find.byType(ReflectionSheet), findsNothing);

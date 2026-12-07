@@ -29,7 +29,7 @@ Future<void> _create(WidgetTester tester) async {
   await tapT7(tester, find.text('Create vision'));
   await tester.enterText(find.byType(TextFormField).at(0), 'Learn');
   await tester.enterText(find.byType(TextFormField).at(2), '2026-12-31');
-  await tapT7(tester, find.text('Make my plan'));
+  await tapT7(tester, find.text('MAKE MY PLAN'));
   expect(find.text('Plan review'), findsOneWidget);
   expect(find.text('Vision detail'), findsNothing);
   await tapT7(tester, find.text('View bottle'));
