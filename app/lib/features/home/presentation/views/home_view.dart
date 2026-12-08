@@ -28,13 +28,25 @@ class HomeView extends ConsumerWidget {
     body: _body(context, ref),
   );
 
-  AppBar _appBar(BuildContext context, WidgetRef ref) => AppBar(
-    title: const Text('Wish Bottle'),
-    actions: [
-      TextButton(onPressed: () => context.go('/visions/new'), child: const Text('Create vision')),
-      TextButton(onPressed: ref.read(authViewModelProvider).logout, child: const Text('Log out')),
-    ],
-  );
+  AppBar _appBar(BuildContext context, WidgetRef ref) =>
+      AppBar(title: const Text('Wish Bottle'), actions: _actions(context, ref));
+
+  List<Widget> _actions(BuildContext context, WidgetRef ref) {
+    final compact =
+        MediaQuery.sizeOf(context).width < 400 || MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    void create() => context.go('/visions/new');
+    void logout() => ref.read(authViewModelProvider).logout();
+    if (!compact) {
+      return [
+        TextButton(onPressed: create, child: const Text('Create vision')),
+        TextButton(onPressed: logout, child: const Text('Log out')),
+      ];
+    }
+    return [
+      IconButton(tooltip: 'Create vision', onPressed: create, icon: const Icon(Icons.add)),
+      IconButton(tooltip: 'Log out', onPressed: logout, icon: const Icon(Icons.logout)),
+    ];
+  }
 
   Widget _body(BuildContext context, WidgetRef ref) => SafeArea(
     child: AsyncValueView<HomeSnapshot>(

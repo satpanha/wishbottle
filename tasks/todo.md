@@ -160,6 +160,12 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Depends: R18. Size: up to four test/helper files plus evidence; screen fixes stay in their owning task/subtask with explicit file list.
 - Evidence/commit: pending; screenshots and real-phone runs have not happened.
 
+### R19a: Keep Home actions reachable at narrow large-text widths
+- [x] Acceptance: Home app-bar actions fit at 320px/2x text, retain accessible names and invoke the same create/logout actions.
+- May change: `app/lib/features/home/presentation/views/home_view.dart`, `app/test/redesign/responsive_journey_test.dart`.
+- Verify: failing combined R19 journey, then focused journey and G.
+- Evidence: RED reproduced 270px Home app-bar Row overflow; compact tooltipped actions fix it. Journey passes; `flutter analyze` clean; full `flutter test` 208 passed. Commit: R19a responsive Home actions.
+
 ## R20: Final review and debug APK
 - [ ] Acceptance: @code-review-and-quality, @accessibility-engineering, @security-and-hardening applied; Critical/High in-scope findings fixed and rechecked, otherwise STOP; final analysis/tests/debug APK and backend diff evidenced.
 - May change: `tasks/review.md`, `tasks/todo.md`, `SPEC-ui-redesign.md` Status line after gates pass; record concrete files for any scoped repair subtask before editing, never backend/API/auth behavior.
