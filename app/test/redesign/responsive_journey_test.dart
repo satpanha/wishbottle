@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wish_bottle/core/widgets/app_bottom_nav.dart';
 import 'package:wish_bottle/features/complete/presentation/widgets/reflection_sheet.dart';
@@ -15,6 +14,7 @@ import '../helpers/fixtures.dart';
 import '../helpers/t6_widget_app.dart';
 import '../helpers/t7_widget_app.dart';
 import 'runtime_helpers.dart';
+import 'layout_test_helpers.dart';
 
 void main() {
   setUpAll(loadBundledNunito);
@@ -24,21 +24,8 @@ void main() {
   );
 }
 
-void _phone(
-  WidgetTester tester, {
-  required double width,
-  required double scale,
-}) {
-  tester.view.physicalSize = Size(width, 844);
-  tester.view.devicePixelRatio = 1;
-  tester.platformDispatcher.textScaleFactorTestValue = scale;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
-  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-}
-
 Future<void> _journey(WidgetTester tester) async {
-  _phone(tester, width: 390, scale: 1);
+  setPhone(tester, width: 390, scale: 1);
   final vision = _journeyVision();
   final fake = FakeVisionRepository()..current = vision;
   await pumpT6(tester, fake, home: _journeyHome(vision));
@@ -76,6 +63,17 @@ Future<void> _createAndReview(
 ) async {
   await openCreateVision(tester);
   expect(find.byType(CreateVisionView), findsOneWidget);
+  await _enterDraft(tester);
+  await tapT7(tester, find.text('MAKE MY PLAN'));
+  expect(fake.draft?.targetDate, '2027-03-15');
+  expect(find.byType(PlanReviewView), findsOneWidget);
+  expect(find.text('Practice piano daily'), findsOneWidget);
+  await _capture(tester, 'review_390.png');
+  await tapT7(tester, find.text('LOOKS GOOD'));
+  await tapT7(tester, find.text('Practice piano daily').first);
+}
+
+Future<void> _enterDraft(WidgetTester tester) async {
   await tester.enterText(
     find.byType(TextFormField).at(0),
     'Practice piano daily',
@@ -85,13 +83,6 @@ Future<void> _createAndReview(
     'A real goal for this account',
   );
   await tester.enterText(find.byType(TextFormField).at(2), '2027-03-15');
-  await tapT7(tester, find.text('MAKE MY PLAN'));
-  expect(fake.draft?.targetDate, '2027-03-15');
-  expect(find.byType(PlanReviewView), findsOneWidget);
-  expect(find.text('Practice piano daily'), findsOneWidget);
-  await _capture(tester, 'review_390.png');
-  await tapT7(tester, find.text('LOOKS GOOD'));
-  await tapT7(tester, find.text('Practice piano daily').first);
 }
 
 Future<void> _completeAndReflect(
@@ -112,27 +103,35 @@ Future<void> _completeAndReflect(
 }
 
 Future<void> _checkTabs(WidgetTester tester) async {
-  _phone(tester, width: 320, scale: 2);
+  setPhone(tester, width: 320, scale: 2);
   await tester.pumpAndSettle();
+  await _checkProfileTab(tester);
+  await _checkVisionsTab(tester);
+}
+
+Future<void> _checkProfileTab(WidgetTester tester) async {
   await tapT7(tester, find.byTooltip('Profile'));
   expect(
     tester.widget<AppBottomNav>(find.byType(AppBottomNav)).current,
     AppTab.profile,
   );
   expect(find.text('Kind'), findsOneWidget);
-  _expectWordsWhole(tester, '3 days');
-  _expectWordsWhole(tester, '7 days');
-  _expectWordsWhole(tester, 'Current streak');
-  _expectWordsWhole(tester, 'Longest streak');
+  expectWordsWhole(tester, '3 days');
+  expectWordsWhole(tester, '7 days');
+  expectWordsWhole(tester, 'Current streak');
+  expectWordsWhole(tester, 'Longest streak');
   _expectTabWordsWhole(tester, 'Profile');
   await _capture(tester, 'profile_320_2x.png');
+}
+
+Future<void> _checkVisionsTab(WidgetTester tester) async {
   await tapT7(tester, find.byTooltip('Visions'));
   expect(
     tester.widget<AppBottomNav>(find.byType(AppBottomNav)).current,
     AppTab.visions,
   );
   expect(find.text('Practice piano daily'), findsOneWidget);
-  _expectWordsWhole(tester, 'Practice piano daily');
+  expectWordsWhole(tester, 'Practice piano daily');
   _expectTabWordsWhole(tester, 'Visions');
   await _capture(tester, 'visions_320_2x.png');
   expect(tester.takeException(), isNull);
@@ -143,31 +142,8 @@ void _expectTabWordsWhole(WidgetTester tester, String label) {
     of: find.byType(AppBottomNav),
     matching: find.text(label),
   );
-  _expectWordsWhole(tester, label, finder: tab);
+  expectWordsWhole(tester, label, finder: tab);
 }
 
-void _expectWordsWhole(WidgetTester tester, String text, {Finder? finder}) {
-  final paragraph = tester.renderObject<RenderParagraph>(
-    finder ?? find.text(text),
-  );
-  for (final word in text.split(' ')) {
-    final start = text.indexOf(word);
-    final lineY = paragraph
-        .getOffsetForCaret(TextPosition(offset: start), Rect.zero)
-        .dy;
-    for (var offset = start + 1; offset < start + word.length; offset++) {
-      expect(
-        paragraph.getOffsetForCaret(TextPosition(offset: offset), Rect.zero).dy,
-        closeTo(lineY, 0.5),
-        reason: 'The word "$word" must stay on one line.',
-      );
-    }
-  }
-}
-
-Future<void> _capture(WidgetTester tester, String name) async {
-  await expectLater(
-    find.byType(Scaffold).first,
-    matchesGoldenFile('../../../tasks/screenshots/$name'),
-  );
-}
+Future<void> _capture(WidgetTester tester, String name) =>
+    captureRedesignGolden(tester, name);

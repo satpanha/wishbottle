@@ -104,3 +104,16 @@ were required.
 Shipping here means local task commits and verified debug APK, not production
 deployment. Phone checks and command evidence are listed in tasks/review.md at
 R20. A PM can later revert a specific task commit; this agent never resets.
+
+## PM follow-up: responsive cards and badge fidelity
+
+Presentation/tests only on `ui-redesign`; local commits, no push.
+1. Add failing geometry tests: Profile streaks and Visions bottle/summary beside
+   each other at 390×844/1×, stacked at 320px or large text; whole-word wrapping.
+2. Restore Badges heading and three round columns at normal text; fewer columns
+   at large text with complete earned/locked semantics.
+3. Split named helpers; inspect changed Dart functions (≤25 lines/files ≤200).
+4. Regenerate/inspect screenshots, correct visual-review differences, run
+   analysis/full tests/audit, review and commit locally.
+
+Acceptance and file scope are recorded in the follow-up section of todo.md.

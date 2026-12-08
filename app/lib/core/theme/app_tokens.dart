@@ -54,7 +54,21 @@ abstract final class AppMotion {
   static const none = Duration.zero;
 }
 
+abstract final class AppLayout {
+  static const compactWidth = 360.0;
+  static const textReferenceSize = 14.0;
+  static const largeTextSize = 20.0;
+  static const badgeColumns = 3;
+  static const largeBadgeColumns = 2;
+}
+
 abstract final class AppBorder {
-  static const side = BorderSide(color: AppColors.border, width: AppSizes.borderWidth);
-  static const focusedSide = BorderSide(color: AppColors.primary, width: AppSizes.borderWidth);
+  static const side = BorderSide(
+    color: AppColors.border,
+    width: AppSizes.borderWidth,
+  );
+  static const focusedSide = BorderSide(
+    color: AppColors.primary,
+    width: AppSizes.borderWidth,
+  );
 }

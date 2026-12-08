@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_tab_navigation.dart';
 import '../../../../core/widgets/async_value_view.dart';
 import '../../../../core/widgets/bottle_art.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../home/domain/home_snapshot.dart';
 import '../../domain/vision_summary.dart';
@@ -64,13 +65,11 @@ class VisionsView extends ConsumerWidget {
       ),
   ];
 
-  Widget _card(BuildContext context, VisionSummary vision) => LayoutBuilder(
-    builder: (context, constraints) => AppCard(
-      onTap: () => context.go('/visions/${Uri.encodeComponent(vision.id)}'),
-      child: constraints.maxWidth < 360
-          ? _stackedCard(vision)
-          : _horizontalCard(vision),
-    ),
+  Widget _card(BuildContext context, VisionSummary vision) => AppCard(
+    onTap: () => context.go('/visions/${Uri.encodeComponent(vision.id)}'),
+    child: stacksCards(context)
+        ? _stackedCard(vision)
+        : _horizontalCard(vision),
   );
 
   Widget _stackedCard(VisionSummary vision) => Column(

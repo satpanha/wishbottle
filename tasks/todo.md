@@ -9,6 +9,33 @@ commit once. Use RED→GREEN for behavioral changes. Record exact results here.
 May change for every task also includes its own evidence/checklist in this file.
 Paths below are repository-relative; brace groups name individual permitted files.
 
+## PM follow-up: responsive cards, round badges and review accuracy
+- [x] Cards: 390×844/1× stays horizontal; 320px or 2× stacks without word splits.
+- [x] Badges: heading “Badges”, three round columns at normal text; fewer only
+  at large text; earned/locked/date semantics remain readable.
+- [x] Named helpers and changed Dart functions ≤25 lines; files ≤200 lines.
+- [x] Screenshots regenerated/inspected; visual-review lists actual differences.
+- [x] Analysis/full tests/review pass; commit locally without pushing.
+- May change: `app/lib/core/theme/app_tokens.dart`,
+  `app/lib/core/widgets/responsive_layout.dart`,
+  `app/lib/features/profile/presentation/widgets/{profile_streaks,profile_badge_grid}.dart`,
+  `app/lib/features/vision/presentation/views/visions_view.dart`,
+  `app/test/profile/badge_layout_test.dart`, `app/test/theme/button_test.dart`,
+  `app/test/complete/reduced_motion_test.dart`,
+  `app/test/redesign/{card_layout_test,layout_test_helpers,responsive_journey_test,review_screenshots_test,runtime_helpers}.dart`,
+  `tasks/{plan,todo,visual-review}.md`, `tasks/screenshots/`.
+- Verify: failing focused layout tests, passing focused tests; G;
+  `flutter test --update-goldens test/redesign`; backend `npm audit --json`.
+- Assumption: retain 360px breakpoint using viewport width and the existing
+  large-text threshold (14px scaled beyond 20px).
+- Evidence: geometry/badge RED tests reproduced both defects; final focused
+  card/badge tests 11 passed; full Flutter suite 226 passed; analysis clean;
+  screenshot suite 15 passed; npm audit zero vulnerabilities. Inverted Visions
+  condition was caught, restored and rechecked. All changed Dart functions
+  ≤22 lines/files ≤176; broader branch presentation/test scan found no remaining
+  function/file length violations. Screenshots and remaining differences reviewed.
+  SHIP: local helper-refactor and responsive-presentation commits; no push.
+
 ## R01: Adopt the existing theme
 - [x] Acceptance: review/reuse AppColors/AppTextStyles/AppShadows/AppTokens and appTheme; retain mock roles, no new dependencies, no rebuild of working styles.
 - May change: `app/lib/core/theme/{app_colors,app_text_styles,app_shadows,app_tokens,app_theme}.dart`; planning files `SPEC-ui-redesign.md`, `tasks/{plan,todo,audit}.md` for the initial approved commit.

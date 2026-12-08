@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 import '../profile_state.dart';
 
 class ProfileStreaks extends StatelessWidget {
@@ -12,11 +13,11 @@ class ProfileStreaks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => _cards(constraints.maxWidth),
+    builder: (context, constraints) => _cards(context, constraints.maxWidth),
   );
 
-  Widget _cards(double width) {
-    final stacked = width < 360;
+  Widget _cards(BuildContext context, double width) {
+    final stacked = stacksCards(context);
     final cardWidth = stacked ? width : (width - AppSpacing.s12) / 2;
     return Wrap(
       spacing: AppSpacing.s12,
