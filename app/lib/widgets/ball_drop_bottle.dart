@@ -8,22 +8,23 @@ import '../features/home/presentation/widgets/bottle_widget.dart';
 import '../features/vision/domain/bottle.dart';
 
 class BallDropBottle extends StatelessWidget {
-  const BallDropBottle({
-    super.key,
-    required this.bottle,
-    required this.animation,
-  });
+  const BallDropBottle({super.key, required this.bottle, required this.animation});
   final Bottle bottle;
   final Animation<double> animation;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: bottleWidth * detailBottleScale,
-    height: bottleHeight * detailBottleScale,
-    child: FittedBox(
-      child: AnimatedBuilder(animation: animation, builder: _frame),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final motion = MediaQuery.disableAnimationsOf(context)
+        ? const AlwaysStoppedAnimation<double>(1)
+        : animation;
+    return SizedBox(
+      width: bottleWidth * detailBottleScale,
+      height: bottleHeight * detailBottleScale,
+      child: FittedBox(
+        child: AnimatedBuilder(animation: motion, builder: _frame),
+      ),
+    );
+  }
 
   Widget _frame(BuildContext context, Widget? child) {
     final falling = animation.value < 1 && bottle.balls > 0;

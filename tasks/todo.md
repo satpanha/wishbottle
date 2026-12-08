@@ -147,11 +147,11 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: field boundary RED 1.18:1→GREEN >3:1; selected control text contrast passes 4.5:1; tab target geometry ≥48px and semantics/keyboard activation pass; field label/error regressions pass; `flutter analyze` clean; `flutter test` 205 passed. Commit: R17 shared accessibility.
 
 ## R18: Respect reduced motion
-- [ ] Acceptance: MediaQuery.disableAnimations avoids nonessential drop/scroll/tab motion but still presents real completion/XP/reflection/celebration once; no pending transition hangs.
+- [x] Acceptance: MediaQuery.disableAnimations avoids nonessential drop/scroll/tab motion but still presents real completion/XP/reflection/celebration once; no pending transition hangs.
 - May change: `app/lib/features/vision/presentation/views/vision_detail_view.dart`, `app/lib/core/widgets/app_bottom_nav.dart`, `app/lib/widgets/ball_drop_bottle.dart`, `app/test/complete/reduced_motion_test.dart`.
 - Verify: RED reduced-motion completion test then G; `flutter test test/complete`; explicit regular-motion regression and tab motion test.
 - Depends: R12, R17. Size: three source files and one test.
-- Evidence/commit: pending.
+- Evidence: reduced-motion falling-ball RED→GREEN with completion XP/reflection still shown; regular tab motion stays 200ms and reduced motion is zero; existing normal drop animation tests pass; `flutter analyze` clean; `flutter test` 207 passed. Commit: R18 reduced motion.
 
 ## R19: Verify combined layouts and real-data journey
 - [ ] Acceptance: all mocked and inferred screens fit specified viewports/text scales and keyboard; different account names/dates/counts render correctly; create→review→complete→reflect→Profile→Visions remains connected.

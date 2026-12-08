@@ -12,26 +12,29 @@ class AppBottomNav extends StatelessWidget {
   final ValueChanged<AppTab> onSelect;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: AppColors.surface,
-    child: Container(
-      decoration: const BoxDecoration(border: Border(top: AppBorder.side)),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.s16,
-            AppSpacing.s8,
-            AppSpacing.s16,
-            AppSpacing.s14,
+  Widget build(BuildContext context) {
+    final duration = MediaQuery.disableAnimationsOf(context) ? AppMotion.none : AppMotion.standard;
+    return Material(
+      color: AppColors.surface,
+      child: Container(
+        decoration: const BoxDecoration(border: Border(top: AppBorder.side)),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s16,
+              AppSpacing.s8,
+              AppSpacing.s16,
+              AppSpacing.s14,
+            ),
+            child: Row(children: [for (final tab in AppTab.values) _item(tab, duration)]),
           ),
-          child: Row(children: [for (final tab in AppTab.values) _item(tab)]),
         ),
       ),
-    ),
-  );
+    );
+  }
 
-  Widget _item(AppTab tab) {
+  Widget _item(AppTab tab, Duration duration) {
     final selected = tab == current;
     final color = selected ? AppColors.primaryDark : AppColors.inkMuted;
     return Expanded(
@@ -40,18 +43,18 @@ class AppBottomNav extends StatelessWidget {
         child: Semantics(
           button: true,
           selected: selected,
-          child: Tooltip(message: _label(tab), child: _button(tab, selected, color)),
+          child: Tooltip(message: _label(tab), child: _button(tab, selected, color, duration)),
         ),
       ),
     );
   }
 
-  Widget _button(AppTab tab, bool selected, Color color) => InkWell(
+  Widget _button(AppTab tab, bool selected, Color color, Duration duration) => InkWell(
     borderRadius: BorderRadius.circular(AppRadii.pill),
     focusColor: AppColors.primaryTint,
     onTap: () => onSelect(tab),
     child: AnimatedContainer(
-      duration: AppMotion.standard,
+      duration: duration,
       constraints: const BoxConstraints(minHeight: AppSizes.navItemHeight),
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.s6),
       decoration: _decoration(selected),

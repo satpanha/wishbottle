@@ -143,6 +143,11 @@ class _VisionDetailViewState extends ConsumerState<VisionDetailView>
   }
 
   Future<void> _animateDrop() async {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      if (_scroll.hasClients) _scroll.jumpTo(0);
+      _drop.value = 1;
+      return;
+    }
     _drop.value = 0;
     if (_scroll.hasClients) {
       await _scroll.animateTo(0, duration: bottleRevealDuration, curve: Curves.easeOut);
