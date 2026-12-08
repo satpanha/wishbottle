@@ -32,7 +32,7 @@ async function register() {
     document.body.innerText.includes('Welcome back') || document.body.innerText.includes('Log out'))`);
   if (await browser.evaluate("document.body.innerText.includes('Log out')")) await ui.click('Log out');
   await ui.waitText('Welcome back');
-  await ui.click('New here? Create an account');
+  await ui.click('NEW HERE? CREATE AN ACCOUNT');
   await ui.fill('Name', 'T6 Smoke');
   await ui.fill('Email', `t6-${Date.now()}@example.com`);
   await ui.fill('Password', 't6-smoke-password');

@@ -160,9 +160,10 @@ class _AuthFormState extends ConsumerState<AuthForm> {
       ),
     ),
     child: Text(
-      widget.isRegister
-          ? 'I already have an account'
-          : 'New here? Create an account',
+      (widget.isRegister
+              ? 'I already have an account'
+              : 'New here? Create an account')
+          .toUpperCase(),
       textAlign: TextAlign.center,
     ),
   );

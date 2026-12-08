@@ -22,6 +22,7 @@ void main() {
     'Login and Sign-up actions sit at the mock footer',
     _footerPosition,
   );
+  testWidgets('secondary auth actions use uppercase labels', _uppercaseSwitch);
 }
 
 Future<void> _pumpAuth(WidgetTester tester, FakeAuthRepository auth) async {
@@ -41,7 +42,7 @@ Future<void> _pumpAuth(WidgetTester tester, FakeAuthRepository auth) async {
 Future<void> _sharedFrame(WidgetTester tester) async {
   await _pumpAuth(tester, FakeAuthRepository());
   _expectLogin(tester);
-  await tester.tap(find.text('New here? Create an account'));
+  await tester.tap(find.text('NEW HERE? CREATE AN ACCOUNT'));
   await tester.pumpAndSettle();
   await _expectSignup(tester);
 }
@@ -98,8 +99,8 @@ Future<void> _smallKeyboard(WidgetTester tester) async {
   await _pumpAuth(tester, FakeAuthRepository());
   await _scrollTo(tester, find.text('LOG IN'));
   expect(find.byType(BottleArt), findsOneWidget);
-  await _scrollTo(tester, find.text('New here? Create an account'));
-  await tester.tap(find.text('New here? Create an account'));
+  await _scrollTo(tester, find.text('NEW HERE? CREATE AN ACCOUNT'));
+  await tester.tap(find.text('NEW HERE? CREATE AN ACCOUNT'));
   await tester.pumpAndSettle();
   await _scrollTo(tester, find.text('CREATE ACCOUNT'));
   expect(find.byType(TextFormField), findsNWidgets(3));
@@ -113,9 +114,17 @@ Future<void> _footerPosition(WidgetTester tester) async {
   addTearDown(tester.view.resetDevicePixelRatio);
   await _pumpAuth(tester, FakeAuthRepository());
   _expectFooterAt(tester, 844);
-  await tester.tap(find.text('New here? Create an account'));
+  await tester.tap(find.text('NEW HERE? CREATE AN ACCOUNT'));
   await tester.pumpAndSettle();
   _expectFooterAt(tester, 844);
+}
+
+Future<void> _uppercaseSwitch(WidgetTester tester) async {
+  await _pumpAuth(tester, FakeAuthRepository());
+  expect(find.text('NEW HERE? CREATE AN ACCOUNT'), findsOneWidget);
+  await tester.tap(find.text('NEW HERE? CREATE AN ACCOUNT'));
+  await tester.pumpAndSettle();
+  expect(find.text('I ALREADY HAVE AN ACCOUNT'), findsOneWidget);
 }
 
 void _expectFooterAt(WidgetTester tester, double screenHeight) {

@@ -62,7 +62,7 @@ Future<void> _apiError(WidgetTester tester) async {
 Future<void> _register(WidgetTester tester) async {
   final fake = FakeAuthRepository();
   await _pump(tester, fake);
-  await tester.tap(find.text('New here? Create an account'));
+  await tester.tap(find.text('NEW HERE? CREATE AN ACCOUNT'));
   await tester.pumpAndSettle();
   await tester.tap(find.widgetWithText(FilledButton, 'CREATE ACCOUNT'));
   await tester.pumpAndSettle();

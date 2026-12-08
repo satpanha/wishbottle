@@ -19,7 +19,7 @@ Future<void> _screens(WidgetTester tester) async {
   await tester.ensureVisible(find.byType(AuthHeader));
   await tester.pumpAndSettle();
   await captureRedesignGolden(tester, 'login_390.png');
-  await tester.tap(find.text('New here? Create an account'));
+  await tester.tap(find.text('NEW HERE? CREATE AN ACCOUNT'));
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.byType(AuthHeader));
   await tester.pumpAndSettle();
