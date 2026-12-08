@@ -58,7 +58,8 @@ Future<void> _progress(WidgetTester tester) async {
   await tapT7(tester, find.byTooltip('Profile'));
   expect(find.text('35 / 100 XP'), findsOneWidget);
   expect(find.text('Level 3'), findsOneWidget);
-  expect(find.text('Current streak: 4 days'), findsOneWidget);
+  expect(find.text('Current streak'), findsOneWidget);
+  expect(find.text('4 days'), findsOneWidget);
 }
 
 Future<void> _refreshHome(WidgetTester tester) async {

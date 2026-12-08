@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wish_bottle/core/di/providers.dart';
+import 'package:wish_bottle/core/theme/app_theme.dart';
 import 'package:wish_bottle/features/auth/domain/user.dart';
 import 'package:wish_bottle/features/profile/presentation/views/profile_view.dart';
 
@@ -15,6 +16,7 @@ void main() {
   }
   testWidgets('badges include earned dates, locked badges and an unknown server badge', _badges);
   testWidgets('profile errors offer retry and pull-to-refresh reloads the user', _refresh);
+  testWidgets('real grapheme initial and long name fit narrow large text', _identity);
 }
 
 Future<void> _pump(WidgetTester tester, FakeProfileRepository fake) async {
@@ -24,10 +26,25 @@ Future<void> _pump(WidgetTester tester, FakeProfileRepository fake) async {
         profileRepositoryProvider.overrideWithValue(fake),
         authRepositoryProvider.overrideWithValue(FakeAuthRepository()..restoredUser = testUser),
       ],
-      child: const MaterialApp(home: ProfileView()),
+      child: MaterialApp(theme: appTheme(), home: const ProfileView()),
     ),
   );
   await tester.pumpAndSettle();
+}
+
+Future<void> _identity(WidgetTester tester) async {
+  final name = '🌿 A kind person with a very long name';
+  final fake = FakeProfileRepository()..user = User.fromJson({...userJson, 'name': name});
+  tester.view.physicalSize = const Size(320, 568);
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = 2;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  await _pump(tester, fake);
+  expect(find.text('🌿'), findsOneWidget);
+  expect(find.text(name), findsOneWidget);
+  expect(tester.takeException(), isNull);
 }
 
 Future<void> _xp(WidgetTester tester, int xp) async {
@@ -40,8 +57,10 @@ Future<void> _xp(WidgetTester tester, int xp) async {
   );
   expect(find.text('Kind'), findsOneWidget);
   expect(find.text('Level 2'), findsOneWidget);
-  expect(find.text('Current streak: 3 days'), findsOneWidget);
-  expect(find.text('Longest streak: 7 days'), findsOneWidget);
+  expect(find.text('Current streak'), findsOneWidget);
+  expect(find.text('Longest streak'), findsOneWidget);
+  expect(find.text('3 days'), findsOneWidget);
+  expect(find.text('7 days'), findsOneWidget);
 }
 
 Future<void> _badges(WidgetTester tester) async {

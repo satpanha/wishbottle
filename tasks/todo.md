@@ -108,11 +108,12 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: missing encouragement live region RED→GREEN; 2 narrow/2×/keyboard/failure/badge tests passed; deprecated semantics assertion fixed; `flutter analyze` clean; `flutter test` 196 passed; `npm audit --json` zero vulnerabilities; backend/main diff empty. Commit: R12 reflection and celebration.
 
 ## R13: Finish Profile identity and progress
-- [ ] Acceptance: real initial/name/level, exact XP fraction including zero, paired real streak cards and Profile tab; no fake 6% fill; logout and refresh stay available.
+- [x] Acceptance: real initial/name/level, exact XP fraction including zero, paired real streak cards and Profile tab; no fake 6% fill; logout and refresh stay available.
 - May change: `app/lib/features/profile/presentation/views/profile_view.dart`, `app/lib/features/profile/presentation/widgets/{profile_header,profile_streaks}.dart`, `app/test/profile/profile_view_test.dart`.
 - Verify: RED long-name/zero-XP/layout test then G; `flutter test test/profile`; 320 width/2× text and post-completion shared state.
+- R13a verified assertion repair: may update `app/test/profile/profile_flow_test.dart` to keep the live-XP and streak values checked against the ProfileStreaks cards; preserve all completion and refresh assertions.
 - Depends: R06. Size: three source files and one test.
-- Evidence/commit: pending.
+- Evidence: initial/profile layout RED→GREEN at 320×568/2×; exact XP fractions 0/35/99% pass; completion flow assertions adapted to streak cards and still pass; `flutter analyze` clean; `flutter test` 197 passed. Commit: R13 Profile progress.
 
 ## R14: Finish badges and reminder grouping
 - [ ] Acceptance: responsive mock-style badge grid with earned/locked text/dates and unknown badges preserved; grouped reminder/time reflects saved settings with pending/unavailable/retry states unchanged.
