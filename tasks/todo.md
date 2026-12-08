@@ -116,11 +116,11 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: initial/profile layout RED→GREEN at 320×568/2×; exact XP fractions 0/35/99% pass; completion flow assertions adapted to streak cards and still pass; `flutter analyze` clean; `flutter test` 197 passed. Commit: R13 Profile progress.
 
 ## R14: Finish badges and reminder grouping
-- [ ] Acceptance: responsive mock-style badge grid with earned/locked text/dates and unknown badges preserved; grouped reminder/time reflects saved settings with pending/unavailable/retry states unchanged.
+- [x] Acceptance: responsive mock-style badge grid with earned/locked text/dates and unknown badges preserved; grouped reminder/time reflects saved settings with pending/unavailable/retry states unchanged.
 - May change: `app/lib/features/profile/presentation/widgets/profile_badge_grid.dart`, `app/lib/features/settings/presentation/widgets/reminder_tile.dart`, `app/test/profile/badge_layout_test.dart`, `app/test/settings/reminder_tile_test.dart`.
 - Verify: RED large-text badge/reminder tests then G; `flutter test test/profile`; `flutter test test/settings`; permission and scheduling behavior remain existing ViewModel responsibilities.
 - Depends: R13. Size: two source files and two tests.
-- Evidence/commit: pending.
+- Evidence: 320px first-row regression RED→GREEN; 2× long/earned/locked/unknown badge states pass; saved 8:00 PM and grouped reminder card pass, including permission/unavailable tests; `flutter analyze` clean; `flutter test` 200 passed. Commit: R14 badges and reminders.
 
 ## R15: Style login/sign up only with explicit scope resolution
 - [ ] Acceptance: PM permits presentation-only auth edits first; shared mascot/auth frame and secondary switch follow mock; validation/submission/autofill/password/error/session/redirect behavior unchanged.
