@@ -173,6 +173,12 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Depends: R19. Size: report/status only unless a separately scoped repair is required.
 - Evidence: no Critical/High findings remain. Review, OWASP A01–A10, accessibility limits, commands and phone checklist are in `tasks/review.md` and `tasks/visual-review.md`. Final `flutter analyze` clean; 208 Flutter tests pass; debug APK built; backend diff empty; npm audit has zero vulnerabilities. Commit: R20 final review and APK evidence.
 
+### R20a: Keep responsive journey helpers within the function-size limit
+- [x] Acceptance: journey orchestration and fixture helpers each remain within 25 physical lines without changing assertions or screenshots.
+- May change: `app/test/redesign/responsive_journey_test.dart`, `tasks/todo.md`.
+- Verify: focused responsive journey, `flutter analyze`, full `flutter test`.
+- Evidence: split the fixture construction into `_journeyVision` and `_journeyHome`; the largest function is now `_createAndReview` at 14 lines. Formatter and `flutter analyze` clean; focused journey passes; full `flutter test` 208 passed. Commit: R20a concise responsive journey.
+
 ## Checkpoints (record without pausing after approval)
 - [x] After R03/R05: font/theme/components/bottle regression evidence recorded.
 - [x] After R06/R08: tabs, populated/empty Home and Today lifecycle evidence recorded.

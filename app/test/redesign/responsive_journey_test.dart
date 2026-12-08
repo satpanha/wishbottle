@@ -29,13 +29,23 @@ void _phone(WidgetTester tester, {required double width, required double scale})
 
 Future<void> _journey(WidgetTester tester) async {
   _phone(tester, width: 390, scale: 1);
-  final vision = Vision.fromJson({
-    ...visionJson,
-    'title': 'Practice piano daily',
-    'description': 'A real goal for this account',
-    'targetDate': '2027-03-15',
-  });
+  final vision = _journeyVision();
   final fake = FakeVisionRepository()..current = vision;
+  await pumpT6(tester, fake, home: _journeyHome(vision));
+  await _capture(tester, 'home_390.png');
+  await _createAndReview(tester, fake);
+  await _completeAndReflect(tester, fake);
+  await _checkTabs(tester);
+}
+
+Vision _journeyVision() => Vision.fromJson({
+  ...visionJson,
+  'title': 'Practice piano daily',
+  'description': 'A real goal for this account',
+  'targetDate': '2027-03-15',
+});
+
+FakeHomeRepository _journeyHome(Vision vision) {
   final home = FakeHomeRepository();
   home.current = home.current.copyWith(
     visions: [
@@ -47,11 +57,7 @@ Future<void> _journey(WidgetTester tester) async {
       }),
     ],
   );
-  await pumpT6(tester, fake, home: home);
-  await _capture(tester, 'home_390.png');
-  await _createAndReview(tester, fake);
-  await _completeAndReflect(tester, fake);
-  await _checkTabs(tester);
+  return home;
 }
 
 Future<void> _createAndReview(WidgetTester tester, FakeVisionRepository fake) async {
