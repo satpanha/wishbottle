@@ -15,6 +15,13 @@ Future<void> loadBundledNunito() async {
     loader.addFont(rootBundle.load('assets/fonts/Nunito-$face.ttf'));
   }
   await loader.load();
+  await _loadMaterialIcons();
+}
+
+Future<void> _loadMaterialIcons() async {
+  final loader = FontLoader('MaterialIcons');
+  loader.addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+  await loader.load();
 }
 
 Future<void> pumpAuthApp(WidgetTester tester, FakeAuthRepository auth) async {

@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wish_bottle/features/auth/presentation/widgets/auth_header.dart';
 
 import '../helpers/fake_auth_repository.dart';
 import 'runtime_helpers.dart';
@@ -16,12 +15,8 @@ Future<void> _screens(WidgetTester tester) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await pumpAuthApp(tester, FakeAuthRepository());
-  await tester.ensureVisible(find.byType(AuthHeader));
-  await tester.pumpAndSettle();
   await captureRedesignGolden(tester, 'login_390.png');
   await tester.tap(find.text('NEW HERE? CREATE AN ACCOUNT'));
-  await tester.pumpAndSettle();
-  await tester.ensureVisible(find.byType(AuthHeader));
   await tester.pumpAndSettle();
   await captureRedesignGolden(tester, 'signup_390.png');
 }
