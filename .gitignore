@@ -28,3 +28,4 @@ coverage/
 **/linux/flutter/ephemeral/
 **/windows/flutter/ephemeral/
 **/Flutter/GeneratedPluginRegistrant.*
+.abide/
