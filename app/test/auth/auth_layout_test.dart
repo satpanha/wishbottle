@@ -18,6 +18,10 @@ void main() {
     'auth forms remain scrollable at 320px, 2x text, with keyboard open',
     _smallKeyboard,
   );
+  testWidgets(
+    'Login and Sign-up actions sit at the mock footer',
+    _footerPosition,
+  );
 }
 
 Future<void> _pumpAuth(WidgetTester tester, FakeAuthRepository auth) async {
@@ -100,6 +104,23 @@ Future<void> _smallKeyboard(WidgetTester tester) async {
   await _scrollTo(tester, find.text('CREATE ACCOUNT'));
   expect(find.byType(TextFormField), findsNWidgets(3));
   expect(tester.takeException(), isNull);
+}
+
+Future<void> _footerPosition(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await _pumpAuth(tester, FakeAuthRepository());
+  _expectFooterAt(tester, 844);
+  await tester.tap(find.text('New here? Create an account'));
+  await tester.pumpAndSettle();
+  _expectFooterAt(tester, 844);
+}
+
+void _expectFooterAt(WidgetTester tester, double screenHeight) {
+  final footerBottom = tester.getBottomRight(find.byType(OutlinedButton)).dy;
+  expect(footerBottom, closeTo(screenHeight - 36, 1));
 }
 
 void _resetViewport(WidgetTester tester) {

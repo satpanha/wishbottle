@@ -12,6 +12,8 @@ import '../auth_state.dart';
 import 'auth_fields.dart';
 import 'auth_header.dart';
 
+const _compactHeight = 700.0;
+
 class AuthForm extends ConsumerStatefulWidget {
   const AuthForm({super.key, required this.isRegister});
   final bool isRegister;
@@ -45,21 +47,25 @@ class _AuthFormState extends ConsumerState<AuthForm> {
     );
   }
 
-  Widget _layout(BoxConstraints constraints, AuthState auth) => AutofillGroup(
-    child: Form(
-      key: _formKey,
-      child: SingleChildScrollView(
-        padding: _padding(constraints),
-        child: ConstrainedBox(
-          constraints: _minimumSize(constraints),
-          child: _frame(auth),
+  Widget _layout(BoxConstraints constraints, AuthState auth) {
+    final compact = constraints.maxHeight < _compactHeight;
+    return AutofillGroup(
+      child: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          padding: _padding(compact),
+          child: ConstrainedBox(
+            constraints: _minimumSize(constraints, compact),
+            child: compact
+                ? _frame(auth, compact)
+                : IntrinsicHeight(child: _frame(auth, compact)),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
-  EdgeInsets _padding(BoxConstraints constraints) {
-    final compact = constraints.maxHeight < 700;
+  EdgeInsets _padding(bool compact) {
     return EdgeInsets.fromLTRB(
       AppSpacing.s24,
       compact ? AppSpacing.s16 : AppSpacing.s48,
@@ -68,33 +74,35 @@ class _AuthFormState extends ConsumerState<AuthForm> {
     );
   }
 
-  BoxConstraints _minimumSize(BoxConstraints constraints) {
-    final compact = constraints.maxHeight < 700;
-    final verticalPadding = compact
-        ? AppSpacing.s16 + AppSpacing.s16
-        : AppSpacing.s48 + AppSpacing.s36;
-    return BoxConstraints(minHeight: constraints.maxHeight - verticalPadding);
+  BoxConstraints _minimumSize(BoxConstraints constraints, bool compact) {
+    if (compact) return const BoxConstraints();
+    return BoxConstraints(
+      minHeight: constraints.maxHeight - AppSpacing.s48 - AppSpacing.s36,
+    );
   }
 
-  Widget _frame(AuthState auth) => Center(
+  Widget _frame(AuthState auth, bool compact) => Center(
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: formWidth),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [_content(auth), _actions(auth)],
+        mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+        mainAxisAlignment: compact
+            ? MainAxisAlignment.start
+            : MainAxisAlignment.spaceBetween,
+        children: [_content(auth, compact), _actions(auth)],
       ),
     ),
   );
 
-  Widget _content(AuthState auth) => Center(
+  Widget _content(AuthState auth, bool compact) => Center(
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: formWidth),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          AuthHeader(isRegister: widget.isRegister, compact: _compact),
-          SizedBox(height: _compact ? AppSpacing.s16 : AppSpacing.s24),
+          AuthHeader(isRegister: widget.isRegister, compact: compact),
+          SizedBox(height: compact ? AppSpacing.s16 : AppSpacing.s24),
           AuthFields(
             isRegister: widget.isRegister,
             isLoading: auth.isLoading,
@@ -122,8 +130,6 @@ class _AuthFormState extends ConsumerState<AuthForm> {
       _switchForm(auth.isLoading),
     ],
   );
-
-  bool get _compact => MediaQuery.sizeOf(context).height < 700;
 
   Widget _error(String message) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.s16),
