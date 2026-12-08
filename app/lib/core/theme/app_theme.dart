@@ -113,10 +113,10 @@ final _inputTheme = InputDecorationTheme(
   contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s16),
   hintStyle: AppTextStyles.field.copyWith(color: AppColors.inkMuted),
   errorStyle: AppTextStyles.smallMeta.copyWith(color: AppColors.error),
-  border: _border(AppColors.border),
-  enabledBorder: _border(AppColors.border),
+  border: _border(AppColors.controlBorder),
+  enabledBorder: _border(AppColors.controlBorder),
   focusedBorder: _border(AppColors.primary),
-  disabledBorder: _border(AppColors.border),
+  disabledBorder: _border(AppColors.controlBorder),
   errorBorder: _border(AppColors.error),
   focusedErrorBorder: _border(AppColors.error),
 );

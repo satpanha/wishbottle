@@ -139,11 +139,12 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: missing operation announcement RED→GREEN; generic Home/Visions/Profile labels announced as live region; empty CTA and safe-error retry tested without backend text; `flutter analyze` clean; `flutter test` 203 passed. R15 remains PM-deferred; auth files untouched. Commit: R16 shared async states.
 
 ## R17: Review shared accessibility and contrast
-- [ ] Acceptance: labels/focus/selected state and ≥48 logical-pixel targets; non-decorative control/icon contrast passes while pale decoration stays; no information conveyed by color alone.
+- [x] Acceptance: labels/focus/selected state and ≥48 logical-pixel targets; non-decorative control/icon contrast passes while pale decoration stays; no information conveyed by color alone.
 - May change: `app/lib/core/theme/app_colors.dart`, `app/lib/core/widgets/{app_bottom_nav,app_text_field,app_pill}.dart`, `app/test/redesign/accessibility_test.dart`.
 - Verify: RED verified semantics/contrast regression then G; `flutter test test/redesign/accessibility_test.dart`; Flutter accessibility guidelines and focus activation, document any native-only checks.
+- R17a input boundary repair: may also update `app/lib/core/theme/app_theme.dart` so default, enabled and disabled form-control borders use a semantic contrast color while focus keeps its existing high-contrast color.
 - Depends: R16. Size: four source files and one test.
-- Evidence/commit: pending.
+- Evidence: field boundary RED 1.18:1→GREEN >3:1; selected control text contrast passes 4.5:1; tab target geometry ≥48px and semantics/keyboard activation pass; field label/error regressions pass; `flutter analyze` clean; `flutter test` 205 passed. Commit: R17 shared accessibility.
 
 ## R18: Respect reduced motion
 - [ ] Acceptance: MediaQuery.disableAnimations avoids nonessential drop/scroll/tab motion but still presents real completion/XP/reflection/celebration once; no pending transition hangs.

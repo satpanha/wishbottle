@@ -9,6 +9,7 @@ abstract final class AppColors {
   static const inkMuted = Color(0xFF6B6B6B);
   static const inkDisabled = Color(0xFF8A8A8A);
   static const border = Color(0xFFE5E5E5);
+  static const controlBorder = Color(0xFF777777);
   static const shadowMuted = Color(0xFFCFCFCF);
   static const fieldFill = Color(0xFFF7F7F7);
   static const primary = Color(0xFF6B4EE6);

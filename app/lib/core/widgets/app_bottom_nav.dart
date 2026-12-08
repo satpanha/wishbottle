@@ -7,11 +7,7 @@ import '../theme/app_tokens.dart';
 enum AppTab { home, visions, profile }
 
 class AppBottomNav extends StatelessWidget {
-  const AppBottomNav({
-    super.key,
-    required this.current,
-    required this.onSelect,
-  });
+  const AppBottomNav({super.key, required this.current, required this.onSelect});
   final AppTab current;
   final ValueChanged<AppTab> onSelect;
 
@@ -44,10 +40,7 @@ class AppBottomNav extends StatelessWidget {
         child: Semantics(
           button: true,
           selected: selected,
-          child: Tooltip(
-            message: _label(tab),
-            child: _button(tab, selected, color),
-          ),
+          child: Tooltip(message: _label(tab), child: _button(tab, selected, color)),
         ),
       ),
     );
@@ -55,6 +48,7 @@ class AppBottomNav extends StatelessWidget {
 
   Widget _button(AppTab tab, bool selected, Color color) => InkWell(
     borderRadius: BorderRadius.circular(AppRadii.pill),
+    focusColor: AppColors.primaryTint,
     onTap: () => onSelect(tab),
     child: AnimatedContainer(
       duration: AppMotion.standard,
