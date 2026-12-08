@@ -27,6 +27,10 @@ void main() {
     _largeHeader,
   );
   testWidgets('stat pills keep compact intrinsic widths', _compactPills);
+  testWidgets(
+    'Home actions remain reachable without its top bar',
+    _homeActions,
+  );
 }
 
 Future<void> _compactPills(WidgetTester tester) async {
@@ -60,6 +64,26 @@ Future<void> _home(WidgetTester tester) async {
   expect(find.text('Read'), findsOneWidget);
   expect(find.text('0 of 1 steps completed · 2026-12-01'), findsOneWidget);
   expect(find.byType(CustomPaint), findsWidgets);
+}
+
+Future<void> _homeActions(WidgetTester tester) async {
+  final empty = FakeHomeRepository()
+    ..current = FakeHomeRepository().current.copyWith(visions: []);
+  await pumpT6(tester, FakeVisionRepository(), home: empty);
+  expect(find.text('MAKE A WISH'), findsOneWidget);
+  await tapT7(tester, find.text('MAKE A WISH'));
+  expect(find.text('Create vision'), findsOneWidget);
+  await pumpT6(tester, FakeVisionRepository());
+  expect(find.byType(AppBar), findsNothing);
+  await tapT7(tester, find.byTooltip('Visions'));
+  expect(find.text('CREATE VISION'), findsOneWidget);
+  await tapT7(tester, find.byTooltip('Profile'));
+  await tester.scrollUntilVisible(
+    find.text('LOG OUT'),
+    180,
+    scrollable: find.byType(Scrollable).first,
+  );
+  expect(find.text('LOG OUT'), findsOneWidget);
 }
 
 Future<void> _startHere(WidgetTester tester) async {

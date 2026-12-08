@@ -23,30 +23,9 @@ class HomeView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: _appBar(context, ref),
     bottomNavigationBar: const AppTabNavigation(current: AppTab.home),
     body: _body(context, ref),
   );
-
-  AppBar _appBar(BuildContext context, WidgetRef ref) =>
-      AppBar(title: const Text('Wish Bottle'), actions: _actions(context, ref));
-
-  List<Widget> _actions(BuildContext context, WidgetRef ref) {
-    final compact =
-        MediaQuery.sizeOf(context).width < 400 || MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    void create() => context.go('/visions/new');
-    void logout() => ref.read(authViewModelProvider).logout();
-    if (!compact) {
-      return [
-        TextButton(onPressed: create, child: const Text('Create vision')),
-        TextButton(onPressed: logout, child: const Text('Log out')),
-      ];
-    }
-    return [
-      IconButton(tooltip: 'Create vision', onPressed: create, icon: const Icon(Icons.add)),
-      IconButton(tooltip: 'Log out', onPressed: logout, icon: const Icon(Icons.logout)),
-    ];
-  }
 
   Widget _body(BuildContext context, WidgetRef ref) => SafeArea(
     child: AsyncValueView<HomeSnapshot>(
@@ -84,12 +63,18 @@ class HomeView extends ConsumerWidget {
     child: Column(
       children: [
         const AppCard(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s8),
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.s16,
+            vertical: AppSpacing.s8,
+          ),
           child: Text('START HERE', style: AppTextStyles.link),
         ),
         const SizedBox(height: AppSpacing.s22),
         DecoratedBox(
-          decoration: const BoxDecoration(shape: BoxShape.circle, boxShadow: AppShadows.activeNode),
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: AppShadows.activeNode,
+          ),
           child: _startButton(context),
         ),
       ],
