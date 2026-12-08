@@ -43,6 +43,7 @@ class _CreateVisionViewState extends ConsumerState<CreateVisionView> {
         ),
       ),
       body: _body(state),
+      bottomNavigationBar: _footer(state),
     );
   }
 
@@ -76,13 +77,31 @@ class _CreateVisionViewState extends ConsumerState<CreateVisionView> {
       descriptionHint: 'Why does this matter to you?',
       dateHint: 'YYYY-MM-DD',
     ),
-    VisionSuggestions(enabled: !state.isLoading, onSelected: (title) => _fields.title.text = title),
+    VisionSuggestions(
+      enabled: !state.isLoading,
+      onSelected: (title) => _fields.title.text = title,
+    ),
     const SizedBox(height: AppSpacing.s24),
     if (state.error != null && state.dateError == null)
       Text(state.error!, semanticsLabel: state.error),
     if (state.isLoading) const Text('Making a kind, practical plan for you…'),
-    PrimaryButton(label: 'Make my plan', isLoading: state.isLoading, onPressed: _submit),
   ];
+
+  Widget _footer(VisionState state) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    return Container(
+      decoration: const BoxDecoration(border: Border(top: AppBorder.side)),
+      padding: EdgeInsets.fromLTRB(20, AppSpacing.s12, 20, 28 + bottomInset),
+      child: SafeArea(
+        top: false,
+        child: PrimaryButton(
+          label: 'Make my plan',
+          isLoading: state.isLoading,
+          onPressed: _submit,
+        ),
+      ),
+    );
+  }
 
   Widget get _intro => Row(
     children: [

@@ -17,6 +17,7 @@ void main() {
     'create stays usable on a small screen with large text and keyboard inset',
     _small,
   );
+  testWidgets('plan action is pinned above the footer and keyboard', _footer);
 }
 
 Future<void> _open(WidgetTester tester, FakeVisionRepository fake) async {
@@ -75,4 +76,35 @@ Future<void> _small(WidgetTester tester) async {
   expect(_text(tester, 0), 'Read more');
   await tester.ensureVisible(find.text('MAKE MY PLAN'));
   expect(tester.takeException(), isNull);
+}
+
+Future<void> _footer(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await _open(tester, FakeVisionRepository());
+  expect(_planButtonBottom(tester), closeTo(816, 1));
+  await _showKeyboard(tester);
+  expect(_planButtonBottom(tester), lessThanOrEqualTo(368));
+  expect(tester.takeException(), isNull);
+}
+
+double _planButtonBottom(WidgetTester tester) => tester
+    .getBottomRight(
+      find.ancestor(
+        of: find.text('MAKE MY PLAN'),
+        matching: find.byType(FilledButton),
+      ),
+    )
+    .dy;
+
+Future<void> _showKeyboard(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(320, 568);
+  tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+  tester.platformDispatcher.textScaleFactorTestValue = 2;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetViewInsets);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  await tester.pumpAndSettle();
 }
