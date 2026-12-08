@@ -13,22 +13,43 @@ import 'helpers/fake_profile_repository.dart';
 import 'helpers/fixtures.dart';
 
 void main() {
-  testWidgets('login requires email and password without calling repository', _validation);
+  testWidgets(
+    'login requires email and password without calling repository',
+    _validation,
+  );
   testWidgets('login shows API errors', _apiError);
-  testWidgets('register validates then signs in; logout returns to login', _register);
-  testWidgets('stored session opens shell and expiry redirects to login', _restore);
-  test('redirect guards protected routes and permits both auth routes', _redirect);
+  testWidgets(
+    'register validates then signs in; logout returns to login',
+    _register,
+  );
+  testWidgets(
+    'stored session opens shell and expiry redirects to login',
+    _restore,
+  );
+  test(
+    'redirect guards protected routes and permits both auth routes',
+    _redirect,
+  );
 }
 
 Future<void> _pump(WidgetTester tester, FakeAuthRepository fake) async {
+  late WidgetRef appRef;
+  final profile = FakeProfileRepository(
+    onSignedOut: () => appRef.read(authViewModelProvider).sessionExpired(),
+  );
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(fake),
         homeRepositoryProvider.overrideWithValue(FakeHomeRepository()),
-        profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
+        profileRepositoryProvider.overrideWithValue(profile),
       ],
-      child: const App(),
+      child: Consumer(
+        builder: (context, ref, child) {
+          appRef = ref;
+          return const App();
+        },
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -49,7 +70,8 @@ Future<void> _validation(WidgetTester tester) async {
 }
 
 Future<void> _apiError(WidgetTester tester) async {
-  final fake = FakeAuthRepository()..failure = const ApiException('invalid email or password');
+  final fake = FakeAuthRepository()
+    ..failure = const ApiException('invalid email or password');
   await _pump(tester, fake);
   await tester.enterText(find.byType(TextFormField).first, 'kind@example.com');
   await tester.enterText(find.byType(TextFormField).last, 'incorrect');
@@ -75,18 +97,32 @@ Future<void> _register(WidgetTester tester) async {
   await tester.pumpAndSettle();
   expect(fake.registerCalls, 1);
   expect(find.text('Your bottles'), findsOneWidget);
-  await tester.tap(find.text('Log out'));
+  await _openProfileLogout(tester);
+  await tester.tap(find.text('LOG OUT'));
   await tester.pumpAndSettle();
   expect(find.text('Welcome back'), findsOneWidget);
 }
 
 Future<void> _restore(WidgetTester tester) async {
   await _pump(tester, FakeAuthRepository()..restoredUser = testUser);
-  expect(find.text('Log out'), findsOneWidget);
+  await _openProfileLogout(tester);
+  expect(find.text('LOG OUT'), findsOneWidget);
   final container = ProviderScope.containerOf(tester.element(find.byType(App)));
   container.read(authViewModelProvider).sessionExpired();
   await tester.pumpAndSettle();
   expect(find.text('Welcome back'), findsOneWidget);
+}
+
+Future<void> _openProfileLogout(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Profile'));
+  await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(
+    find.text('LOG OUT'),
+    180,
+    scrollable: find.byType(Scrollable).last,
+  );
+  await tester.ensureVisible(find.text('LOG OUT'));
+  await tester.pumpAndSettle();
 }
 
 void _redirect() {
