@@ -7,13 +7,22 @@ import '../theme/app_tokens.dart';
 enum AppTab { home, visions, profile }
 
 class AppBottomNav extends StatelessWidget {
-  const AppBottomNav({super.key, required this.current, required this.onSelect});
+  const AppBottomNav({
+    super.key,
+    required this.current,
+    required this.onSelect,
+  });
   final AppTab current;
   final ValueChanged<AppTab> onSelect;
 
   @override
   Widget build(BuildContext context) {
-    final duration = MediaQuery.disableAnimationsOf(context) ? AppMotion.none : AppMotion.standard;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? AppMotion.none
+        : AppMotion.standard;
+    final horizontalInset = MediaQuery.sizeOf(context).width < 360
+        ? 0.0
+        : AppSpacing.s16;
     return Material(
       color: AppColors.surface,
       child: Container(
@@ -21,13 +30,15 @@ class AppBottomNav extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.s16,
+            padding: EdgeInsets.fromLTRB(
+              horizontalInset,
               AppSpacing.s8,
-              AppSpacing.s16,
+              horizontalInset,
               AppSpacing.s14,
             ),
-            child: Row(children: [for (final tab in AppTab.values) _item(tab, duration)]),
+            child: Row(
+              children: [for (final tab in AppTab.values) _item(tab, duration)],
+            ),
           ),
         ),
       ),
@@ -43,24 +54,28 @@ class AppBottomNav extends StatelessWidget {
         child: Semantics(
           button: true,
           selected: selected,
-          child: Tooltip(message: _label(tab), child: _button(tab, selected, color, duration)),
+          child: Tooltip(
+            message: _label(tab),
+            child: _button(tab, selected, color, duration),
+          ),
         ),
       ),
     );
   }
 
-  Widget _button(AppTab tab, bool selected, Color color, Duration duration) => InkWell(
-    borderRadius: BorderRadius.circular(AppRadii.pill),
-    focusColor: AppColors.primaryTint,
-    onTap: () => onSelect(tab),
-    child: AnimatedContainer(
-      duration: duration,
-      constraints: const BoxConstraints(minHeight: AppSizes.navItemHeight),
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s6),
-      decoration: _decoration(selected),
-      child: _content(tab, color),
-    ),
-  );
+  Widget _button(AppTab tab, bool selected, Color color, Duration duration) =>
+      InkWell(
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        focusColor: AppColors.primaryTint,
+        onTap: () => onSelect(tab),
+        child: AnimatedContainer(
+          duration: duration,
+          constraints: const BoxConstraints(minHeight: AppSizes.navItemHeight),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.s6),
+          decoration: _decoration(selected),
+          child: _content(tab, color),
+        ),
+      );
 
   BoxDecoration _decoration(bool selected) => BoxDecoration(
     color: selected ? AppColors.primaryTint : AppColors.transparent,

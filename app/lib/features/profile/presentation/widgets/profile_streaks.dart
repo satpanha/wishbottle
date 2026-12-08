@@ -12,7 +12,13 @@ class ProfileStreaks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => Wrap(
+    builder: (context, constraints) => _cards(constraints.maxWidth),
+  );
+
+  Widget _cards(double width) {
+    final stacked = width < 360;
+    final cardWidth = stacked ? width : (width - AppSpacing.s12) / 2;
+    return Wrap(
       spacing: AppSpacing.s12,
       runSpacing: AppSpacing.s12,
       children: [
@@ -20,20 +26,20 @@ class ProfileStreaks extends StatelessWidget {
           'Current streak',
           state.user.currentStreak,
           AppColors.amberDark,
-          constraints.maxWidth,
+          cardWidth,
         ),
         _card(
           'Longest streak',
           state.user.longestStreak,
           AppColors.primaryDark,
-          constraints.maxWidth,
+          cardWidth,
         ),
       ],
-    ),
-  );
+    );
+  }
 
   Widget _card(String label, int days, Color color, double width) => SizedBox(
-    width: (width - AppSpacing.s12) / 2,
+    width: width,
     child: AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
