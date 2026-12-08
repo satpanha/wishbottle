@@ -154,11 +154,11 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: reduced-motion falling-ball RED→GREEN with completion XP/reflection still shown; regular tab motion stays 200ms and reduced motion is zero; existing normal drop animation tests pass; `flutter analyze` clean; `flutter test` 207 passed. Commit: R18 reduced motion.
 
 ## R19: Verify combined layouts and real-data journey
-- [ ] Acceptance: all mocked and inferred screens fit specified viewports/text scales and keyboard; different account names/dates/counts render correctly; create→review→complete→reflect→Profile→Visions remains connected.
+- [x] Acceptance: all mocked and inferred screens fit specified viewports/text scales and keyboard; different account names/dates/counts render correctly; create→review→complete→reflect→Profile→Visions remains connected.
 - May change: `app/test/redesign/{responsive_journey_test,runtime_helpers}.dart`, existing `app/test/browser/{browser_actions,integration_browser_smoke}.mjs` only if needed for changed UI selectors, `tasks/visual-review.md` and `tasks/screenshots/`.
 - Verify: G; `flutter test test/redesign`; runtime mock/app screenshots at 390×844 plus narrow/2× evidence; existing browser flow against disposable QA backend if available, never alter backend source.
 - Depends: R18. Size: up to four test/helper files plus evidence; screen fixes stay in their owning task/subtask with explicit file list.
-- Evidence/commit: pending; screenshots and real-phone runs have not happened.
+- Evidence: combined real-data fake-repository journey passes across Create→Review→Detail→complete→reflect→Profile→Visions; target date and bottle count asserted. Goldens captured at 390×844/1× and 320×844/2× and visually inspected; test renderer font limits these to geometry/composition evidence. `flutter test test/redesign` passes; `flutter analyze` clean; full `flutter test` 208 passed. Browser and phone runtime checks remain unavailable and are listed in `tasks/visual-review.md`. Commit: R19 responsive journey and screenshots.
 
 ### R19a: Keep Home actions reachable at narrow large-text widths
 - [x] Acceptance: Home app-bar actions fit at 320px/2x text, retain accessible names and invoke the same create/logout actions.
