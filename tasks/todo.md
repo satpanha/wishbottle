@@ -167,15 +167,15 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Evidence: RED reproduced 270px Home app-bar Row overflow; compact tooltipped actions fix it. Journey passes; `flutter analyze` clean; full `flutter test` 208 passed. Commit: R19a responsive Home actions.
 
 ## R20: Final review and debug APK
-- [ ] Acceptance: @code-review-and-quality, @accessibility-engineering, @security-and-hardening applied; Critical/High in-scope findings fixed and rechecked, otherwise STOP; final analysis/tests/debug APK and backend diff evidenced.
+- [x] Acceptance: @code-review-and-quality, @accessibility-engineering, @security-and-hardening applied; Critical/High in-scope findings fixed and rechecked, otherwise STOP; final analysis/tests/debug APK and backend diff evidenced.
 - May change: `tasks/review.md`, `tasks/todo.md`, `SPEC-ui-redesign.md` Status line after gates pass; record concrete files for any scoped repair subtask before editing, never backend/API/auth behavior.
 - Verify: G; from app/, `flutter build apk --debug`; from root, `git diff main -- backend/`; from backend/, `npm audit --json`. Report exact outputs and longest function/file; do not call blocked/failing checks passed.
 - Depends: R19. Size: report/status only unless a separately scoped repair is required.
-- Evidence/commit: pending; include real-phone checklist and PM-operated rollback instructions.
+- Evidence: no Critical/High findings remain. Review, OWASP A01–A10, accessibility limits, commands and phone checklist are in `tasks/review.md` and `tasks/visual-review.md`. Final `flutter analyze` clean; 208 Flutter tests pass; debug APK built; backend diff empty; npm audit has zero vulnerabilities. Commit: R20 final review and APK evidence.
 
 ## Checkpoints (record without pausing after approval)
 - [x] After R03/R05: font/theme/components/bottle regression evidence recorded.
 - [x] After R06/R08: tabs, populated/empty Home and Today lifecycle evidence recorded.
 - [x] After R10/R12: plan edits, completion, reflection/celebration evidence recorded.
 - [x] After R14/R16: Profile/reminders, auth decision, async recovery evidence recorded.
-- [ ] After R18/R20: accessibility/motion, final checks, APK and manual gates recorded.
+- [x] After R18/R20: accessibility/motion, final checks, APK and manual gates recorded.

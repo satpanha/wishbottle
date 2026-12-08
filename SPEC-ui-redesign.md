@@ -1,6 +1,6 @@
 # Spec Delta: Wish Bottle UI Redesign — V1
 
-Status: approved — implementation in progress (PM approved 2026-12-07)
+Status: implementation complete; auth presentation remains PM-deferred under the mission stop condition (final review passed 2026-12-08)
 
 ## Objective and authority
 
