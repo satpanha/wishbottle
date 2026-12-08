@@ -18,12 +18,14 @@ Future<void> _pump(WidgetTester tester, Widget child, {double scale = 1}) =>
         theme: appTheme(),
         home: MediaQuery(
           data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-          child: Scaffold(
-            body: Center(child: SizedBox(width: 240, child: child)),
-          ),
+          child: _buttonFrame(child),
         ),
       ),
     );
+
+Widget _buttonFrame(Widget child) => Scaffold(
+  body: Center(child: SizedBox(width: 240, child: child)),
+);
 
 Future<void> _busy(WidgetTester tester) async {
   final semantics = tester.ensureSemantics();

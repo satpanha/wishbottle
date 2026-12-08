@@ -10,17 +10,23 @@ void main() {
     'reduced motion skips the drop while preserving completion and reflection',
     _complete,
   );
-  testWidgets('tab animation duration is zero only when motion is disabled', _tabs);
+  testWidgets(
+    'tab animation duration is zero only when motion is disabled',
+    _tabs,
+  );
 }
 
 Future<void> _complete(WidgetTester tester) async {
-  tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
-    disableAnimations: true,
-  );
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   await pumpT7(tester);
   final complete = find.byTooltip('Complete Read');
-  await tester.scrollUntilVisible(complete, 150, scrollable: find.byType(Scrollable).first);
+  await tester.scrollUntilVisible(
+    complete,
+    150,
+    scrollable: find.byType(Scrollable).first,
+  );
   await tester.ensureVisible(complete);
   await tester.pumpAndSettle();
   await tester.tap(complete);
@@ -34,29 +40,37 @@ Future<void> _complete(WidgetTester tester) async {
 }
 
 Future<void> _tabs(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(
-      home: MediaQuery(
-        data: const MediaQueryData(disableAnimations: true),
-        child: Scaffold(
-          bottomNavigationBar: AppBottomNav(current: AppTab.home, onSelect: (_) {}),
-        ),
-      ),
-    ),
-  );
+  await _pumpTabs(tester, disableAnimations: true);
   expect(
-    tester.widgetList<AnimatedContainer>(find.byType(AnimatedContainer)).first.duration,
+    tester
+        .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
+        .first
+        .duration,
     Duration.zero,
   );
-  await tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        bottomNavigationBar: AppBottomNav(current: AppTab.home, onSelect: (_) {}),
-      ),
-    ),
-  );
+  await _pumpTabs(tester, disableAnimations: false);
   expect(
-    tester.widgetList<AnimatedContainer>(find.byType(AnimatedContainer)).first.duration,
+    tester
+        .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
+        .first
+        .duration,
     const Duration(milliseconds: 200),
   );
 }
+
+Future<void> _pumpTabs(
+  WidgetTester tester, {
+  required bool disableAnimations,
+}) => tester.pumpWidget(
+  MaterialApp(
+    home: MediaQuery(
+      data: MediaQueryData(disableAnimations: disableAnimations),
+      child: Scaffold(
+        bottomNavigationBar: AppBottomNav(
+          current: AppTab.home,
+          onSelect: (_) {},
+        ),
+      ),
+    ),
+  ),
+);
