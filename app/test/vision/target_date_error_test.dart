@@ -10,14 +10,21 @@ const message = 'Target date must be today or later.';
 const pastDate = '2000-01-01';
 
 void main() {
-  testWidgets('create submits past dates and shows server 400 beside the date', _create);
-  testWidgets('edit submits past dates and retains server 400 beside the date', _edit);
+  testWidgets(
+    'create submits past dates and shows server 400 beside the date',
+    _create,
+  );
+  testWidgets(
+    'edit submits past dates and retains server 400 beside the date',
+    _edit,
+  );
 }
 
 Future<void> _create(WidgetTester tester) async {
-  final fake = FakeVisionRepository()..failure = const ApiException(message, statusCode: 400);
+  final fake = FakeVisionRepository()
+    ..failure = const ApiException(message, statusCode: 400);
   await pumpT6(tester, fake);
-  await tester.tap(find.text('Create vision'));
+  await openCreateVision(tester);
   await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextFormField).first, 'Learn');
   await tester.enterText(find.byType(TextFormField).last, pastDate);
@@ -44,6 +51,9 @@ Future<void> _edit(WidgetTester tester) async {
 void _expectDateError(WidgetTester tester) {
   final date = tester.widget<TextFormField>(find.byType(TextFormField).last);
   expect(date.controller!.text, pastDate);
-  final field = find.ancestor(of: find.text(pastDate), matching: find.byType(TextField));
+  final field = find.ancestor(
+    of: find.text(pastDate),
+    matching: find.byType(TextField),
+  );
   expect(tester.widget<TextField>(field).decoration!.errorText, message);
 }

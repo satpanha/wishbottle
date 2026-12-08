@@ -74,7 +74,7 @@ Future<void> _createAndReview(
   WidgetTester tester,
   FakeVisionRepository fake,
 ) async {
-  await tapT7(tester, find.byTooltip('Create vision'));
+  await openCreateVision(tester);
   expect(find.byType(CreateVisionView), findsOneWidget);
   await tester.enterText(
     find.byType(TextFormField).at(0),

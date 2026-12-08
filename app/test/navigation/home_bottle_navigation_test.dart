@@ -6,7 +6,10 @@ import '../helpers/t6_widget_app.dart';
 import '../helpers/t7_widget_app.dart';
 
 void main() {
-  testWidgets('Home bottle opens Detail, whose Edit plan action opens Review', _bottle);
+  testWidgets(
+    'Home bottle opens Detail, whose Edit plan action opens Review',
+    _bottle,
+  );
   testWidgets('creating a vision still opens Plan Review directly', _create);
 }
 
@@ -26,7 +29,7 @@ Future<void> _bottle(WidgetTester tester) async {
 
 Future<void> _create(WidgetTester tester) async {
   await pumpT6(tester, FakeVisionRepository());
-  await tapT7(tester, find.text('Create vision'));
+  await openCreateVision(tester);
   await tester.enterText(find.byType(TextFormField).at(0), 'Learn');
   await tester.enterText(find.byType(TextFormField).at(2), '2026-12-31');
   await tapT7(tester, find.text('MAKE MY PLAN'));

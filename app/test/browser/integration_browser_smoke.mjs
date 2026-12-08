@@ -65,7 +65,7 @@ async function session() {
 }
 
 async function createAndEdit() {
-  await ui.click('Create vision');
+  await ui.click('MAKE A WISH');
   await ui.fill('Title', title);
   await ui.fill('Target date (YYYY-MM-DD)', date(30));
   await ui.click('Make my plan');

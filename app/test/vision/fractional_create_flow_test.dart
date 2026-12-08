@@ -11,16 +11,22 @@ import '../helpers/stub_adapter.dart';
 import '../helpers/t7_widget_app.dart';
 
 void main() {
-  testWidgets('fractional feasibility travels from create HTTP response to review', _create);
+  testWidgets(
+    'fractional feasibility travels from create HTTP response to review',
+    _create,
+  );
 }
 
 Future<void> _create(WidgetTester tester) async {
   final adapter = await _pump(tester);
-  await tapT7(tester, find.text('Create vision'));
+  await openCreateVision(tester);
   await tester.enterText(find.byType(TextFormField).first, 'Learn');
   await tester.enterText(find.byType(TextFormField).last, '2026-12-31');
   await tapT7(tester, find.text('MAKE MY PLAN'));
-  expect(adapter.requests.where((r) => r.path == '/visions' && r.method == 'POST'), hasLength(1));
+  expect(
+    adapter.requests.where((r) => r.path == '/visions' && r.method == 'POST'),
+    hasLength(1),
+  );
   expect(find.text('Plan review'), findsOneWidget);
   expect(find.text('Feasibility: 85.5/100'), findsOneWidget);
 }
@@ -33,7 +39,9 @@ Future<StubAdapter> _pump(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         dioProvider.overrideWithValue(dio),
-        authRepositoryProvider.overrideWithValue(FakeAuthRepository()..restoredUser = testUser),
+        authRepositoryProvider.overrideWithValue(
+          FakeAuthRepository()..restoredUser = testUser,
+        ),
       ],
       child: const App(),
     ),
@@ -42,12 +50,17 @@ Future<StubAdapter> _pump(WidgetTester tester) async {
   return adapter;
 }
 
-ResponseBody _response(RequestOptions request) => jsonResponse(switch (request.path) {
-  '/me' => userJson,
-  '/today' => todayJson,
-  '/visions' when request.method == 'GET' => [visionJson],
-  _ => {
-    ...visionJson,
-    'feasibility': {'score': 85.5, 'note': 'Small steps.', 'suggestedTargetDate': null},
-  },
-}, status: request.method == 'POST' ? 201 : 200);
+ResponseBody _response(RequestOptions request) =>
+    jsonResponse(switch (request.path) {
+      '/me' => userJson,
+      '/today' => todayJson,
+      '/visions' when request.method == 'GET' => [visionJson],
+      _ => {
+        ...visionJson,
+        'feasibility': {
+          'score': 85.5,
+          'note': 'Small steps.',
+          'suggestedTargetDate': null,
+        },
+      },
+    }, status: request.method == 'POST' ? 201 : 200);

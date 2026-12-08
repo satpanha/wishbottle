@@ -13,15 +13,21 @@ void main() {
     'create validates, shows loading, reviews expandable plan, and returns home',
     _create,
   );
-  testWidgets('editing and confirmed deletion update the saved plan', _editAndDelete);
-  testWidgets('review edits vision, mission, and task fields', _editParentNodes);
+  testWidgets(
+    'editing and confirmed deletion update the saved plan',
+    _editAndDelete,
+  );
+  testWidgets(
+    'review edits vision, mission, and task fields',
+    _editParentNodes,
+  );
 }
 
 Future<void> _create(WidgetTester tester) async {
   final pending = Completer<Vision>();
   final fake = FakeVisionRepository()..creating = () => pending.future;
   await pumpT6(tester, fake);
-  await tapT7(tester, find.text('Create vision'));
+  await openCreateVision(tester);
   await tapT7(tester, find.text('MAKE MY PLAN'));
   expect(find.text('Enter a title.'), findsOneWidget);
   expect(find.text('Use a valid date: YYYY-MM-DD.'), findsOneWidget);
@@ -66,7 +72,10 @@ Future<void> _editAndDelete(WidgetTester tester) async {
   await _deleteActivity(tester, fake);
 }
 
-Future<void> _deleteActivity(WidgetTester tester, FakeVisionRepository fake) async {
+Future<void> _deleteActivity(
+  WidgetTester tester,
+  FakeVisionRepository fake,
+) async {
   await tapT7(tester, find.byTooltip('Delete Practice'));
   await tapT7(tester, find.text('Keep it'));
   expect(fake.deleted, isEmpty);
@@ -104,7 +113,10 @@ Future<void> _editParentNodes(WidgetTester tester) async {
   for (final title in ['Learn', 'Week 1', 'Start']) {
     await tapT7(tester, find.byTooltip('Edit $title'));
     await tester.enterText(find.byType(TextFormField).first, 'Updated $title');
-    await tester.enterText(find.byType(TextFormField).at(1), 'A kinder description');
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'A kinder description',
+    );
     await tapT7(tester, find.text('SAVE'));
     expect(fake.updated.last.title, 'Updated $title');
     expect(fake.updated.last.description, 'A kinder description');

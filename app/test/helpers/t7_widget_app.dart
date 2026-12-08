@@ -31,7 +31,9 @@ Future<CompletionApi> pumpCompletionHome(
     ProviderScope(
       overrides: [
         dioProvider.overrideWithValue(dio),
-        authRepositoryProvider.overrideWithValue(FakeAuthRepository()..restoredUser = testUser),
+        authRepositoryProvider.overrideWithValue(
+          FakeAuthRepository()..restoredUser = testUser,
+        ),
       ],
       child: const App(),
     ),
@@ -42,7 +44,11 @@ Future<CompletionApi> pumpCompletionHome(
 
 Future<void> tapT7(WidgetTester tester, Finder finder) async {
   if (finder.evaluate().isEmpty) {
-    await tester.scrollUntilVisible(finder, 150, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      finder,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
   }
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
@@ -50,9 +56,23 @@ Future<void> tapT7(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> completeT7(WidgetTester tester) => tapT7(tester, find.byTooltip('Complete Read'));
+Future<void> openCreateVision(WidgetTester tester) async {
+  if (find.text('MAKE A WISH').evaluate().isNotEmpty) {
+    await tapT7(tester, find.text('MAKE A WISH'));
+    return;
+  }
+  await tapT7(tester, find.byTooltip('Visions'));
+  await tapT7(tester, find.text('CREATE VISION'));
+}
 
-void delayCompletion(Dio dio, Completer<ResponseBody> pending, List<RequestOptions> requests) {
+Future<void> completeT7(WidgetTester tester) =>
+    tapT7(tester, find.byTooltip('Complete Read'));
+
+void delayCompletion(
+  Dio dio,
+  Completer<ResponseBody> pending,
+  List<RequestOptions> requests,
+) {
   final original = dio.httpClientAdapter;
   dio.httpClientAdapter = StubAdapter((request) {
     if (!request.path.endsWith('/complete')) {
@@ -63,7 +83,10 @@ void delayCompletion(Dio dio, Completer<ResponseBody> pending, List<RequestOptio
   });
 }
 
-Future<void> waitForCompletionRequest(WidgetTester tester, List<RequestOptions> requests) async {
+Future<void> waitForCompletionRequest(
+  WidgetTester tester,
+  List<RequestOptions> requests,
+) async {
   for (var frame = 0; frame < 20 && requests.isEmpty; frame++) {
     await tester.pump(const Duration(milliseconds: 50));
   }

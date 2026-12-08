@@ -42,7 +42,7 @@ async function register() {
 }
 
 async function create() {
-  await ui.click('Create vision');
+  await ui.click('MAKE A WISH');
   await ui.fill('Title', title);
   await ui.fill('Description', 'Small steps for a calm beginning.');
   await ui.fill('Target date (YYYY-MM-DD)', target);

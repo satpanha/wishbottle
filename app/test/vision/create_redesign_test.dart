@@ -8,24 +8,35 @@ import '../helpers/t6_widget_app.dart';
 import '../helpers/t7_widget_app.dart';
 
 void main() {
-  testWidgets('example fills only editable title without submitting', _suggestion);
+  testWidgets(
+    'example fills only editable title without submitting',
+    _suggestion,
+  );
   testWidgets('examples are disabled while a plan is pending', _pending);
-  testWidgets('create stays usable on a small screen with large text and keyboard inset', _small);
+  testWidgets(
+    'create stays usable on a small screen with large text and keyboard inset',
+    _small,
+  );
 }
 
 Future<void> _open(WidgetTester tester, FakeVisionRepository fake) async {
   await pumpT6(tester, fake);
-  await tapT7(tester, find.text('Create vision'));
+  await openCreateVision(tester);
   await tester.enterText(find.byType(TextFormField).at(2), '2027-01-01');
 }
 
-String _text(WidgetTester tester, int index) =>
-    tester.widget<TextFormField>(find.byType(TextFormField).at(index)).controller!.text;
+String _text(WidgetTester tester, int index) => tester
+    .widget<TextFormField>(find.byType(TextFormField).at(index))
+    .controller!
+    .text;
 
 Future<void> _suggestion(WidgetTester tester) async {
   final fake = FakeVisionRepository();
   await _open(tester, fake);
-  await tester.enterText(find.byType(TextFormField).at(1), 'This matters to me');
+  await tester.enterText(
+    find.byType(TextFormField).at(1),
+    'This matters to me',
+  );
   await tapT7(tester, find.byTooltip('Use example: Learn guitar'));
   expect(_text(tester, 0), 'Learn guitar');
   expect(_text(tester, 1), 'This matters to me');
@@ -41,7 +52,9 @@ Future<void> _pending(WidgetTester tester) async {
   await tester.ensureVisible(find.text('MAKE MY PLAN'));
   await tester.tap(find.text('MAKE MY PLAN'));
   await tester.pump();
-  final chip = tester.widget<ActionChip>(find.widgetWithText(ActionChip, 'Read more'));
+  final chip = tester.widget<ActionChip>(
+    find.widgetWithText(ActionChip, 'Read more'),
+  );
   expect(chip.onPressed, isNull);
   pending.complete(fake.current);
   await tester.pumpAndSettle();
