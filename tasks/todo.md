@@ -1,6 +1,6 @@
 # Wish Bottle redesign tasks
 
-Status: approved; BUILD started. Auth presentation task R15 remains gated.
+Status: approved; BUILD complete. R15 presentation-only auth scope authorized and completed.
 Source: SPEC-ui-redesign.md; order/dependencies: tasks/plan.md.
 Every task below is PM-named under the mission. All boxes start unchecked.
 Common gate G: from app/, `dart format <changed Dart files>`, `flutter analyze`,
@@ -122,21 +122,21 @@ Paths below are repository-relative; brace groups name individual permitted file
 - Depends: R13. Size: two source files and two tests.
 - Evidence: 320px first-row regression RED→GREEN; 2× long/earned/locked/unknown badge states pass; saved 8:00 PM and grouped reminder card pass, including permission/unavailable tests; `flutter analyze` clean; `flutter test` 200 passed. Commit: R14 badges and reminders.
 
-## R15: Style login/sign up only with explicit scope resolution
-- [ ] Acceptance: PM permits presentation-only auth edits first; shared mascot/auth frame and secondary switch follow mock; validation/submission/autofill/password/error/session/redirect behavior unchanged.
-- May change only after permission: `app/lib/features/auth/presentation/widgets/{auth_form,auth_header}.dart`, `app/test/widget_test.dart`, `app/test/auth/auth_layout_test.dart`. No auth data/domain/ViewModel/storage/network edits.
-- Verify: G; `flutter test test/widget_test.dart`; `flutter test test/auth`; keyboard/320 width/2× text, pending and generic-error regressions. Stop if auth behavior must change.
-- Depends: R04, R05 and explicit answer to pending auth question. Size: two source files and two tests.
-- Evidence: PM-deferred by the mission's explicit “STOP if ... a change touches auth” rule. Auth files remain unchanged; task is not complete.
+## R15: Style login/sign up
+- [x] Acceptance: shared mascot/auth frame and secondary switch follow the Sign-up mock; Login uses the same components; validation/submission/autofill/password/error/session/redirect behavior unchanged.
+- May change: `app/lib/features/auth/presentation/views/`, `app/lib/features/auth/presentation/widgets/`, auth widget tests, redesign tests, and `tasks/` as explicitly authorized by the PM on 2026-12-08. No auth state/ViewModel/data/domain/token-storage/interceptor/router/validation edits.
+- Verify: G; existing auth tests unchanged; 320px/2× with keyboard; load bundled Nunito into golden tests and regenerate every screenshot, including Login and Sign-up; record all remaining mock differences.
+- Depends: R04, R05; explicit presentation-only authorization received 2026-12-08. Stop if auth behavior must change.
+- Evidence: new auth layout test was RED before implementation; focused auth layout, existing `widget_test.dart`, and `test/auth` passed unchanged (13 tests); 320px/2× with keyboard test passes; bundled Nunito is loaded for all redesign goldens and six screenshots regenerated, including Login/Sign-up; full `flutter analyze` clean, `flutter test` 211 passed, debug APK built. Remaining mock differences are recorded in `tasks/visual-review.md`. Commit: R15 auth presentation.
 
 ## R16: Unify async state presentation
 - [x] Acceptance: reusable operation labels/loading and safe error/retry visuals; empty/error/loading states across all destinations remain readable/announced with drafts preserved; no API text leakage.
 - May change: `app/lib/core/widgets/{async_value_view,app_status_view}.dart`, `app/lib/features/{home/presentation/views/home_view,profile/presentation/views/profile_view,vision/presentation/views/visions_view}.dart`, `app/test/redesign/async_states_test.dart`.
 - Verify: RED loading/error/retry semantics tests then G; `flutter test test/redesign/async_states_test.dart`; cover common shared boundary, retain feature-specific pending/draft tests.
-- R16a scope clarification: proceed with shared core status widgets for Home/Profile and feature presentation callers only; do not edit auth files. R15 is recorded PM-deferred under the mission stop condition.
+- R16a scope clarification: at the time, proceed with shared core status widgets for Home/Profile and feature presentation callers only; do not edit auth files. R15 was subsequently authorized by the PM on 2026-12-08 and completed as a presentation-only task.
 - R16b operation labels: may update the existing Home, Profile and Visions calls to AsyncValueView with concise screen-specific loading messages.
-- Depends: R06–R15, with R15 PM-deferred as recorded above. Size: two source files and one test.
-- Evidence: missing operation announcement RED→GREEN; generic Home/Visions/Profile labels announced as live region; empty CTA and safe-error retry tested without backend text; `flutter analyze` clean; `flutter test` 203 passed. R15 remains PM-deferred; auth files untouched. Commit: R16 shared async states.
+- Depends: R06–R15. Size: two source files and one test.
+- Evidence: missing operation announcement RED→GREEN; generic Home/Visions/Profile labels announced as live region; empty CTA and safe-error retry tested without backend text; `flutter analyze` clean; `flutter test` 203 passed. At R16 time, auth files remained untouched. Commit: R16 shared async states.
 
 ## R17: Review shared accessibility and contrast
 - [x] Acceptance: labels/focus/selected state and ≥48 logical-pixel targets; non-decorative control/icon contrast passes while pale decoration stays; no information conveyed by color alone.

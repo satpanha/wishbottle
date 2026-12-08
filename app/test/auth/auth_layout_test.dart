@@ -1,0 +1,113 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wish_bottle/app.dart';
+import 'package:wish_bottle/core/di/providers.dart';
+import 'package:wish_bottle/core/widgets/bottle_art.dart';
+
+import '../helpers/fake_auth_repository.dart';
+import '../helpers/fake_home_repository.dart';
+import '../helpers/fake_profile_repository.dart';
+
+void main() {
+  testWidgets(
+    'Login and Sign-up share the mascot frame and outlined switch',
+    _sharedFrame,
+  );
+  testWidgets(
+    'auth forms remain scrollable at 320px, 2x text, with keyboard open',
+    _smallKeyboard,
+  );
+}
+
+Future<void> _pumpAuth(WidgetTester tester, FakeAuthRepository auth) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(auth),
+        homeRepositoryProvider.overrideWithValue(FakeHomeRepository()),
+        profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
+      ],
+      child: const App(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _sharedFrame(WidgetTester tester) async {
+  await _pumpAuth(tester, FakeAuthRepository());
+  _expectLogin(tester);
+  await tester.tap(find.text('New here? Create an account'));
+  await tester.pumpAndSettle();
+  await _expectSignup(tester);
+}
+
+void _expectLogin(WidgetTester tester) {
+  expect(find.byType(BottleArt), findsOneWidget);
+  expect(find.byType(OutlinedButton), findsOneWidget);
+  final email = find.descendant(
+    of: find.byType(TextFormField).first,
+    matching: find.byType(TextField),
+  );
+  expect(tester.widget<TextField>(email).autofillHints, [AutofillHints.email]);
+  final loginPassword = find.descendant(
+    of: find.byType(TextFormField).last,
+    matching: find.byType(TextField),
+  );
+  expect(tester.widget<TextField>(loginPassword).obscureText, isTrue);
+}
+
+Future<void> _expectSignup(WidgetTester tester) async {
+  await _expectSignupFields(tester);
+  _expectSignupPassword(tester);
+  expect(tester.takeException(), isNull);
+}
+
+Future<void> _expectSignupFields(WidgetTester tester) async {
+  expect(find.byType(BottleArt), findsOneWidget);
+  await tester.scrollUntilVisible(
+    find.byType(OutlinedButton),
+    160,
+    scrollable: find.byType(Scrollable).first,
+  );
+  expect(find.byType(OutlinedButton), findsOneWidget);
+  expect(find.byType(TextFormField), findsNWidgets(3));
+}
+
+void _expectSignupPassword(WidgetTester tester) {
+  final password = find.descendant(
+    of: find.byType(TextFormField).last,
+    matching: find.byType(TextField),
+  );
+  expect(tester.widget<TextField>(password).obscureText, isTrue);
+  expect(tester.widget<TextField>(password).autofillHints, [
+    AutofillHints.newPassword,
+  ]);
+}
+
+Future<void> _smallKeyboard(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(320, 568);
+  tester.view.devicePixelRatio = 1;
+  tester.view.viewInsets = const FakeViewPadding(bottom: 220);
+  tester.platformDispatcher.textScaleFactorTestValue = 2;
+  _resetViewport(tester);
+  await _pumpAuth(tester, FakeAuthRepository());
+  await _scrollTo(tester, find.text('LOG IN'));
+  expect(find.byType(BottleArt), findsOneWidget);
+  await _scrollTo(tester, find.text('New here? Create an account'));
+  await tester.tap(find.text('New here? Create an account'));
+  await tester.pumpAndSettle();
+  await _scrollTo(tester, find.text('CREATE ACCOUNT'));
+  expect(find.byType(TextFormField), findsNWidgets(3));
+  expect(tester.takeException(), isNull);
+}
+
+void _resetViewport(WidgetTester tester) {
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetViewInsets);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+}
+
+Future<void> _scrollTo(WidgetTester tester, Finder target) => tester
+    .scrollUntilVisible(target, 120, scrollable: find.byType(Scrollable).first);

@@ -1,6 +1,6 @@
 # Spec Delta: Wish Bottle UI Redesign — V1
 
-Status: implementation complete; auth presentation remains PM-deferred under the mission stop condition (final review passed 2026-12-08)
+Status: implementation complete; auth presentation-only scope approved 2026-12-08; final Flutter verification passed
 
 ## Objective and authority
 
@@ -21,7 +21,7 @@ No existing redesign spec or tasks directory was present at audit time.
   the font assets merely because the mission mentions an earlier implementation.
 - Keep existing repositories, ViewModels, dependency injection and route/session
   behavior. The Visions tab can use the existing Home snapshot and ViewModel.
-- The auth presentation exception remains an explicit PM question below.
+- Login and Sign-up presentation is in scope following PM authorization on 2026-12-08; auth behavior and wiring remain unchanged.
 
 ## Screen comparison and required delta
 
@@ -34,13 +34,13 @@ not a completed screenshot comparison or phone run.
 | Home / a468900d-e6b1-4fc5-80f1-9ba808c3c3eb.html | Real greeting, streak/level chips, horizontal bottles, Today rows, retry and refresh exist. Old AppBar/layout; no XP pill, purple empty hero or bottom tabs. | Mock hierarchy: stat pills, heavy greeting, purple first-bottle CTA when empty, Today section and shared tabs. Retain real bottles and completable Today items. |
 | Create / e15e5935-551b-4360-affb-45bc0c32b090.html | Validated title/description/ISO date, pending/error states and navigation to saved review work. Shared fields/button inherit draft theme. | Bottle-and-message introduction, outlined form, example-title chips and prominent plan CTA; scrolling remains usable with keyboard. |
 | Profile / 9588d3c9-a7c3-434b-9ecd-18009547e065.html | Real user/XP/streaks, badge catalog, reminder controls and logout exist in a plain list. | Initial avatar, real name/level, gold XP bar, paired streak cards, compact responsive badge grid, grouped reminders and Profile-selected tabs. Keep logout reachable. |
-| Sign up / 1df70996-06d2-4468-a297-13b154d81a89.html | Shared AuthForm validates and submits correctly; plain drop icon and text switch. | If PM permits presentation edits: shared bottle mascot, heavy heading, existing three fields, primary create and outlined login switch. No auth behavior changes. |
+| Sign up / 1df70996-06d2-4468-a297-13b154d81a89.html | Shared AuthForm validates and submits correctly; plain drop icon and text switch. | Shared bottle mascot/auth frame, heavy heading, existing three fields, primary create and outlined login switch. Implemented without auth behavior changes; residual copy/casing and border contrast differences are listed in `tasks/visual-review.md`. |
 
 Screens without mocks inherit the same typography, surfaces, controls and spacing:
 
 | Screen / widget | Existing behavior to preserve | Presentation delta |
 | --- | --- | --- |
-| Login / shared AuthForm | Validation, password concealment, autofill, generic errors, busy guard and login/register switching | Same auth frame as sign up, subject to auth scope resolution. |
+| Login / shared AuthForm | Validation, password concealment, autofill, generic errors, busy guard and login/register switching | Same auth frame as Sign-up using the shared mascot, theme typography, and primary/secondary controls. |
 | Visions tab / currently absent | Existing HomeState lists authoritative VisionSummary records | Add `/visions` list with create CTA, real titles/status/counts, detail navigation, refresh, loading/error/empty states. No new endpoint or fabricated progress. |
 | Plan review / PlanReviewView, PlanTree, PlanEntryDialog | Feasibility, suggested dates, expand/edit/delete, saved drafts/retry, Looks good and existing Back behavior | Outlined feasibility/mission cards, clear hierarchy, themed edit dialogs and consistent actions. |
 | Vision detail / VisionDetailView, CompletablePlan, VisionActions | Bottle progress, completion, replan conditions/conflicts and full-bottle sharing | Large bottle with legible progress, outlined mission/activity cards and kind replan treatment. |
@@ -145,10 +145,9 @@ presentation-only change preserving the existing contract.
 
 ## Open question and deferred scope
 
-The mission both requests login/sign-up styling and says to stop when touching
-auth. PM must choose whether AuthForm presentation-only edits are permitted.
-Until resolved, task R15 is gated and no auth file will be edited. Approval of
-unrelated tasks does not silently resolve this question.
+PM authorized presentation-only edits to Login and Sign-up on 2026-12-08; R15 is complete.
+Auth state, ViewModel, data/domain, token storage, interceptor, router, and
+validation rules remain out of scope.
 
 Deferred: new game-map progression, new APIs, auth changes, backend fixes, new
 settings/features, production signing/deployment and live paid AI verification.

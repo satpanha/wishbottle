@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/providers.dart';
-import '../../../../core/utils/auth_validation.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/constants.dart';
-import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../auth_state.dart';
+import 'auth_fields.dart';
+import 'auth_header.dart';
 
 class AuthForm extends ConsumerStatefulWidget {
   const AuthForm({super.key, required this.isRegister});
@@ -35,92 +38,127 @@ class _AuthFormState extends ConsumerState<AuthForm> {
     final auth = ref.watch(authStateProvider);
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: formWidth),
-              child: AutofillGroup(
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: _contents(auth),
-                  ),
-                ),
-              ),
-            ),
-          ),
+        child: LayoutBuilder(
+          builder: (context, constraints) => _layout(constraints, auth),
         ),
       ),
     );
   }
 
-  List<Widget> _contents(AuthState auth) => [
-    const Icon(Icons.water_drop_outlined, size: 56),
-    const SizedBox(height: 16),
-    Text(
-      widget.isRegister ? 'Start with one small step' : 'Welcome back',
-      style: Theme.of(context).textTheme.headlineSmall,
-      textAlign: TextAlign.center,
+  Widget _layout(BoxConstraints constraints, AuthState auth) => AutofillGroup(
+    child: Form(
+      key: _formKey,
+      child: SingleChildScrollView(
+        padding: _padding(constraints),
+        child: ConstrainedBox(
+          constraints: _minimumSize(constraints),
+          child: _frame(auth),
+        ),
+      ),
     ),
-    const SizedBox(height: 8),
-    const Text('Wish Bottle · One small step at a time.', textAlign: TextAlign.center),
-    const SizedBox(height: 24),
-    ..._fields(auth.isLoading),
-    if (auth.error != null) _error(auth.error!),
-    PrimaryButton(
-      label: widget.isRegister ? 'Create account' : 'Log in',
-      isLoading: auth.isLoading,
-      onPressed: _submit,
-    ),
-    _switchForm(auth.isLoading),
-  ];
+  );
 
-  List<Widget> _fields(bool busy) => [
-    if (widget.isRegister) ...[_nameField(busy), const SizedBox(height: 16)],
-    AppTextField(
-      controller: _email,
-      label: 'Email',
-      validator: validateEmail,
-      keyboardType: TextInputType.emailAddress,
-      enabled: !busy,
-      autofillHints: const [AutofillHints.email],
+  EdgeInsets _padding(BoxConstraints constraints) {
+    final compact = constraints.maxHeight < 700;
+    return EdgeInsets.fromLTRB(
+      AppSpacing.s24,
+      compact ? AppSpacing.s16 : AppSpacing.s48,
+      AppSpacing.s24,
+      compact ? AppSpacing.s16 : AppSpacing.s36,
+    );
+  }
+
+  BoxConstraints _minimumSize(BoxConstraints constraints) {
+    final compact = constraints.maxHeight < 700;
+    final verticalPadding = compact
+        ? AppSpacing.s16 + AppSpacing.s16
+        : AppSpacing.s48 + AppSpacing.s36;
+    return BoxConstraints(minHeight: constraints.maxHeight - verticalPadding);
+  }
+
+  Widget _frame(AuthState auth) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: formWidth),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [_content(auth), _actions(auth)],
+      ),
     ),
-    const SizedBox(height: 16),
-    AppTextField(
-      controller: _password,
-      label: 'Password',
-      validator: widget.isRegister ? validatePassword : validateLoginPassword,
-      obscureText: true,
-      enabled: !busy,
-      onSubmitted: _submit,
-      autofillHints: [widget.isRegister ? AutofillHints.newPassword : AutofillHints.password],
+  );
+
+  Widget _content(AuthState auth) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: formWidth),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AuthHeader(isRegister: widget.isRegister, compact: _compact),
+          SizedBox(height: _compact ? AppSpacing.s16 : AppSpacing.s24),
+          AuthFields(
+            isRegister: widget.isRegister,
+            isLoading: auth.isLoading,
+            email: _email,
+            password: _password,
+            name: _name,
+            onSubmitted: _submit,
+          ),
+          if (auth.error != null) _error(auth.error!),
+        ],
+      ),
     ),
-    const SizedBox(height: 24),
-  ];
+  );
+
+  Widget _actions(AuthState auth) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      PrimaryButton(
+        label: widget.isRegister ? 'Create account' : 'Log in',
+        isLoading: auth.isLoading,
+        onPressed: _submit,
+      ),
+      const SizedBox(height: AppSpacing.s14),
+      _switchForm(auth.isLoading),
+    ],
+  );
+
+  bool get _compact => MediaQuery.sizeOf(context).height < 700;
 
   Widget _error(String message) => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
+    padding: const EdgeInsets.only(bottom: AppSpacing.s16),
     child: Semantics(
       liveRegion: true,
-      child: Text(message, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+      child: Text(
+        message,
+        style: TextStyle(color: Theme.of(context).colorScheme.error),
+      ),
     ),
   );
 
-  Widget _switchForm(bool busy) => TextButton(
-    onPressed: busy ? null : () => context.go(widget.isRegister ? '/login' : '/register'),
+  Widget _switchForm(bool busy) => OutlinedButton(
+    onPressed: busy
+        ? null
+        : () => context.go(widget.isRegister ? '/login' : '/register'),
+    style: OutlinedButton.styleFrom(
+      foregroundColor: AppColors.primaryDark,
+      minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s16,
+        vertical: AppSpacing.s14,
+      ),
+      textStyle: AppTextStyles.link,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        side: AppBorder.side,
+      ),
+    ),
     child: Text(
-      widget.isRegister ? 'Already have an account? Log in' : 'New here? Create an account',
+      widget.isRegister
+          ? 'I already have an account'
+          : 'New here? Create an account',
+      textAlign: TextAlign.center,
     ),
-  );
-
-  Widget _nameField(bool busy) => AppTextField(
-    controller: _name,
-    label: 'Name',
-    validator: validateName,
-    autofillHints: const [AutofillHints.name],
-    enabled: !busy,
   );
 
   void _submit() {

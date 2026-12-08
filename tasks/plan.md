@@ -2,7 +2,7 @@ Source spec: SPEC-ui-redesign.md
 
 # Implementation plan: finish the Wish Bottle redesign
 
-Status: approved — execute sequentially; auth presentation scope remains gated.
+Status: approved — implementation complete; PM authorized presentation-only auth work on 2026-12-08.
 
 ## Starting point and approach
 
@@ -37,7 +37,7 @@ screen independently. Apply web-oriented skills to Flutter principles only.
 | R12 | Finish reflection and celebration presentation | R11 |
 | R13 | Finish Profile identity, XP and streak layout | R06 |
 | R14 | Finish badges and reminder grouping | R13 |
-| R15 | Finish login/sign-up presentation only if PM permits | R04, R05, auth answer |
+| R15 | Finish login/sign-up presentation within the explicit PM scope | R04, R05, PM authorization received |
 | R16 | Unify loading, empty and safe error states | R06–R15 |
 | R17 | Remediate shared semantics, contrast and focus | R16 |
 | R18 | Honor reduced motion through completion and navigation | R12, R17 |
@@ -86,7 +86,7 @@ browser harnesses only when available; native phone checks remain manual.
 
 | Risk | Mitigation |
 | --- | --- |
-| Auth scope contradicts styling request | Explicit question pending; gate R15. Preserve auth behavior and stop if it must change. |
+| Auth scope contradicts styling request | PM authorized presentation-only R15 on 2026-12-08; keep auth behavior and wiring untouched. |
 | Working tree contains prior work | Stage by task; compare against starting diff and never discard edits. |
 | Mock omits real populated states | Preserve SPEC bottles/Today; use state-backed Visions cards, no fake progression locks. |
 | Pale mock colors miss contrast | Semantic darker control/icon/focus roles in core/theme; retain pale decoration. |
@@ -98,9 +98,9 @@ browser harnesses only when available; native phone checks remain manual.
 
 ## Approval and release boundaries
 
-The next action is PM review of SPEC-ui-redesign.md and tasks/todo.md. No Flutter
-implementation or git-writing action occurs before "approve". Resolve the auth
-presentation question before R15; any required auth/API/backend change stops work.
+The PM approved SPEC-ui-redesign.md and tasks/todo.md, then authorized R15
+presentation-only changes on 2026-12-08. No auth behavior/API/backend changes
+were required.
 Shipping here means local task commits and verified debug APK, not production
 deployment. Phone checks and command evidence are listed in tasks/review.md at
 R20. A PM can later revert a specific task commit; this agent never resets.

@@ -13,8 +13,10 @@ import '../helpers/fake_vision_repository.dart';
 import '../helpers/fixtures.dart';
 import '../helpers/t6_widget_app.dart';
 import '../helpers/t7_widget_app.dart';
+import 'runtime_helpers.dart';
 
 void main() {
+  setUpAll(loadBundledNunito);
   testWidgets('real-data journey stays connected at phone and large text sizes', _journey);
 }
 
