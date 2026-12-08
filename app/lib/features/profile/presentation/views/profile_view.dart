@@ -23,6 +23,7 @@ class ProfileView extends ConsumerWidget {
     body: SafeArea(
       child: AsyncValueView<ProfileState>(
         value: ref.watch(profileStateProvider),
+        loadingMessage: 'Loading your profile',
         onRetry: ref.read(profileViewModelProvider).refresh,
         builder: (state) => RefreshIndicator(
           onRefresh: ref.read(profileViewModelProvider).refresh,

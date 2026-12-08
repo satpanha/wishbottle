@@ -31,20 +31,15 @@ class HomeView extends ConsumerWidget {
   AppBar _appBar(BuildContext context, WidgetRef ref) => AppBar(
     title: const Text('Wish Bottle'),
     actions: [
-      TextButton(
-        onPressed: () => context.go('/visions/new'),
-        child: const Text('Create vision'),
-      ),
-      TextButton(
-        onPressed: ref.read(authViewModelProvider).logout,
-        child: const Text('Log out'),
-      ),
+      TextButton(onPressed: () => context.go('/visions/new'), child: const Text('Create vision')),
+      TextButton(onPressed: ref.read(authViewModelProvider).logout, child: const Text('Log out')),
     ],
   );
 
   Widget _body(BuildContext context, WidgetRef ref) => SafeArea(
     child: AsyncValueView<HomeSnapshot>(
       value: ref.watch(homeStateProvider),
+      loadingMessage: 'Loading your bottles and today’s steps',
       onRetry: ref.read(homeViewModelProvider).refresh,
       builder: (home) => RefreshIndicator(
         onRefresh: ref.read(homeViewModelProvider).refresh,
@@ -77,18 +72,12 @@ class HomeView extends ConsumerWidget {
     child: Column(
       children: [
         const AppCard(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.s16,
-            vertical: AppSpacing.s8,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s8),
           child: Text('START HERE', style: AppTextStyles.link),
         ),
         const SizedBox(height: AppSpacing.s22),
         DecoratedBox(
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: AppShadows.activeNode,
-          ),
+          decoration: const BoxDecoration(shape: BoxShape.circle, boxShadow: AppShadows.activeNode),
           child: _startButton(context),
         ),
       ],

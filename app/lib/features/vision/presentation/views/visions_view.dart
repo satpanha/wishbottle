@@ -25,24 +25,22 @@ class VisionsView extends ConsumerWidget {
     body: SafeArea(
       child: AsyncValueView<HomeSnapshot>(
         value: ref.watch(homeStateProvider),
+        loadingMessage: 'Loading your visions',
         onRetry: ref.read(homeViewModelProvider).refresh,
         builder: (home) => _content(context, ref, home.visions),
       ),
     ),
   );
 
-  Widget _content(
-    BuildContext context,
-    WidgetRef ref,
-    List<VisionSummary> visions,
-  ) => RefreshIndicator(
-    onRefresh: ref.read(homeViewModelProvider).refresh,
-    child: ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.s20),
-      children: _items(context, visions),
-    ),
-  );
+  Widget _content(BuildContext context, WidgetRef ref, List<VisionSummary> visions) =>
+      RefreshIndicator(
+        onRefresh: ref.read(homeViewModelProvider).refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(AppSpacing.s20),
+          children: _items(context, visions),
+        ),
+      );
 
   List<Widget> _items(BuildContext context, List<VisionSummary> visions) => [
     const SectionHeader(title: 'Your visions'),
@@ -51,10 +49,7 @@ class VisionsView extends ConsumerWidget {
       const Text('Your next bottle starts with a wish.'),
       const SizedBox(height: AppSpacing.s16),
     ],
-    PrimaryButton(
-      label: 'Create vision',
-      onPressed: () => context.go('/visions/new'),
-    ),
+    PrimaryButton(label: 'Create vision', onPressed: () => context.go('/visions/new')),
     const SizedBox(height: AppSpacing.s24),
     for (final vision in visions)
       Padding(
