@@ -14,36 +14,51 @@ class ReminderTile extends ConsumerWidget {
     final state = ref.watch(reminderStateProvider);
     return AppCard(
       padding: EdgeInsets.zero,
-      child: Column(
+      child: _content(context, ref, state),
+    );
+  }
+
+  Widget _content(BuildContext context, WidgetRef ref, ReminderState state) =>
+      Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           _switch(ref, state),
-          if (state.available) ...[
-            const Divider(height: AppSizes.borderWidth),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
-              title: const Text('Reminder time'),
-              trailing: Text(_time(state).format(context)),
-              onTap: state.busy ? null : () => _pickTime(context, ref, state),
-            ),
-          ],
-          if (state.busy) const LinearProgressIndicator(semanticsLabel: 'Updating reminder'),
-          if (state.message != null)
-            Padding(padding: const EdgeInsets.all(AppSpacing.s12), child: Text(state.message!)),
-          if (state.available && state.message != null)
-            TextButton(
-              onPressed: state.busy ? null : ref.read(reminderViewModelProvider).reconcile,
-              child: const Text('Retry reminder'),
-            ),
+          if (state.available) ...[_divider, _timeTile(context, ref, state)],
+          if (state.busy)
+            const LinearProgressIndicator(semanticsLabel: 'Updating reminder'),
+          if (state.message != null) _message(state.message!),
+          if (state.available && state.message != null) _retry(ref, state),
         ],
-      ),
-    );
-  }
+      );
+
+  Widget get _divider => const Divider(height: AppSizes.borderWidth);
+
+  Widget _timeTile(BuildContext context, WidgetRef ref, ReminderState state) =>
+      ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+        title: const Text('Reminder time'),
+        trailing: Text(_time(state).format(context)),
+        onTap: state.busy ? null : () => _pickTime(context, ref, state),
+      );
+
+  Widget _message(String message) => Padding(
+    padding: const EdgeInsets.all(AppSpacing.s12),
+    child: Text(message),
+  );
+
+  Widget _retry(WidgetRef ref, ReminderState state) => TextButton(
+    onPressed: state.busy
+        ? null
+        : ref.read(reminderViewModelProvider).reconcile,
+    child: const Text('Retry reminder'),
+  );
 
   Widget _switch(WidgetRef ref, ReminderState state) => SwitchListTile(
     title: const Text('Reminder'),
     value: state.setting.enabled,
-    subtitle: Text(state.available ? 'A kind daily nudge' : reminderUnavailable),
+    subtitle: Text(
+      state.available ? 'A kind daily nudge' : reminderUnavailable,
+    ),
     onChanged: state.available && !state.busy
         ? ref.read(reminderViewModelProvider).setEnabled
         : null,
@@ -52,10 +67,19 @@ class ReminderTile extends ConsumerWidget {
   TimeOfDay _time(ReminderState state) =>
       TimeOfDay(hour: state.setting.hour, minute: state.setting.minute);
 
-  Future<void> _pickTime(BuildContext context, WidgetRef ref, ReminderState state) async {
-    final time = await showTimePicker(context: context, initialTime: _time(state));
+  Future<void> _pickTime(
+    BuildContext context,
+    WidgetRef ref,
+    ReminderState state,
+  ) async {
+    final time = await showTimePicker(
+      context: context,
+      initialTime: _time(state),
+    );
     if (time != null && context.mounted) {
-      await ref.read(reminderViewModelProvider).changeTime(time.hour, time.minute);
+      await ref
+          .read(reminderViewModelProvider)
+          .changeTime(time.hour, time.minute);
     }
   }
 }

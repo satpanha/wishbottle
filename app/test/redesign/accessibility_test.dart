@@ -11,8 +11,14 @@ void main() {
 }
 
 void _contrast() {
-  expect(_ratio(AppColors.controlBorder, AppColors.fieldFill), greaterThanOrEqualTo(3));
-  expect(_ratio(AppColors.inkMuted, AppColors.fieldFill), greaterThanOrEqualTo(4.5));
+  expect(
+    _ratio(AppColors.controlBorder, AppColors.fieldFill),
+    greaterThanOrEqualTo(3),
+  );
+  expect(
+    _ratio(AppColors.inkMuted, AppColors.fieldFill),
+    greaterThanOrEqualTo(4.5),
+  );
 }
 
 double _ratio(Color first, Color second) {
@@ -24,38 +30,60 @@ Future<void> _navigation(WidgetTester tester) async {
   final semantics = tester.ensureSemantics();
   try {
     AppTab? activated;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: appTheme(),
-        home: Scaffold(
-          bottomNavigationBar: AppBottomNav(
-            current: AppTab.visions,
-            onSelect: (tab) => activated = tab,
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    for (final label in ['Home', 'Visions', 'Profile']) {
-      expect(tester.getSize(find.byTooltip(label)).height, greaterThanOrEqualTo(48));
-    }
-    expect(
-      tester.getSemantics(find.text('Visions')),
-      matchesSemantics(
-        label: 'Visions',
-        tooltip: 'Visions',
-        isButton: true,
-        isSelected: true,
-        hasSelectedState: true,
-        hasTapAction: true,
-        isFocusable: true,
-        hasFocusAction: true,
-      ),
-    );
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _pumpNavigation(tester, (tab) => activated = tab);
+    _expectTabTargets(tester);
+    _expectSelectedVisions(tester);
+    await _activateHome(tester);
     expect(activated, AppTab.home);
   } finally {
     semantics.dispose();
   }
+}
+
+Future<void> _pumpNavigation(
+  WidgetTester tester,
+  ValueChanged<AppTab> onSelect,
+) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: appTheme(),
+      home: Scaffold(
+        bottomNavigationBar: AppBottomNav(
+          current: AppTab.visions,
+          onSelect: onSelect,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void _expectTabTargets(WidgetTester tester) {
+  for (final label in ['Home', 'Visions', 'Profile']) {
+    expect(
+      tester.getSize(find.byTooltip(label)).height,
+      greaterThanOrEqualTo(48),
+    );
+  }
+}
+
+void _expectSelectedVisions(WidgetTester tester) {
+  expect(
+    tester.getSemantics(find.text('Visions')),
+    matchesSemantics(
+      label: 'Visions',
+      tooltip: 'Visions',
+      isButton: true,
+      isSelected: true,
+      hasSelectedState: true,
+      hasTapAction: true,
+      isFocusable: true,
+      hasFocusAction: true,
+    ),
+  );
+}
+
+Future<void> _activateHome(WidgetTester tester) async {
+  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+  await tester.sendKeyEvent(LogicalKeyboardKey.enter);
 }

@@ -11,7 +11,10 @@ import '../helpers/fake_profile_repository.dart';
 import '../helpers/fixtures.dart';
 
 void main() {
-  testWidgets('badge titles, earned dates and locked status fit at narrow 2x text', _layout);
+  testWidgets(
+    'badge titles, earned dates and locked status fit at narrow 2x text',
+    _layout,
+  );
   testWidgets('two badges share a responsive row at normal text', _columns);
 }
 
@@ -24,7 +27,9 @@ Future<void> _columns(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
-        authRepositoryProvider.overrideWithValue(FakeAuthRepository()..restoredUser = testUser),
+        authRepositoryProvider.overrideWithValue(
+          FakeAuthRepository()..restoredUser = testUser,
+        ),
       ],
       child: MaterialApp(theme: appTheme(), home: const ProfileView()),
     ),
@@ -35,18 +40,31 @@ Future<void> _columns(WidgetTester tester) async {
     180,
     scrollable: find.byType(Scrollable).first,
   );
-  final first = tester.getTopLeft(find.byKey(const ValueKey('badge-first_ball')));
-  final second = tester.getTopLeft(find.byKey(const ValueKey('badge-streak_3')));
+  final first = tester.getTopLeft(
+    find.byKey(const ValueKey('badge-first_ball')),
+  );
+  final second = tester.getTopLeft(
+    find.byKey(const ValueKey('badge-streak_3')),
+  );
   expect(second.dy, first.dy);
 }
 
 Future<void> _layout(WidgetTester tester) async {
+  await _pumpLongProfile(tester);
+  await _expectLongBadge(tester);
+}
+
+Future<void> _pumpLongProfile(WidgetTester tester) async {
   final fake = FakeProfileRepository()
     ..user = User.fromJson({
       ...userJson,
       'badges': [
         badgeJson,
-        {...badgeJson, 'code': 'long_title', 'title': 'A very long unknown badge'},
+        {
+          ...badgeJson,
+          'code': 'long_title',
+          'title': 'A very long unknown badge',
+        },
       ],
     });
   tester.view.physicalSize = const Size(320, 568);
@@ -59,12 +77,17 @@ Future<void> _layout(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         profileRepositoryProvider.overrideWithValue(fake),
-        authRepositoryProvider.overrideWithValue(FakeAuthRepository()..restoredUser = testUser),
+        authRepositoryProvider.overrideWithValue(
+          FakeAuthRepository()..restoredUser = testUser,
+        ),
       ],
       child: MaterialApp(theme: appTheme(), home: const ProfileView()),
     ),
   );
   await tester.pumpAndSettle();
+}
+
+Future<void> _expectLongBadge(WidgetTester tester) async {
   await tester.scrollUntilVisible(
     find.text('A very long unknown badge'),
     180,

@@ -7,8 +7,12 @@ class AppStatusView extends StatelessWidget {
     : kind = AppStatusKind.loading,
       actionLabel = null,
       onAction = null;
-  const AppStatusView.empty({super.key, required this.message, this.actionLabel, this.onAction})
-    : kind = AppStatusKind.empty;
+  const AppStatusView.empty({
+    super.key,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  }) : kind = AppStatusKind.empty;
   const AppStatusView.error({
     super.key,
     this.message = 'Something went wrong. Please try again.',
@@ -23,35 +27,41 @@ class AppStatusView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    key: kind == AppStatusKind.loading ? const ValueKey('app-status-live-region') : null,
+    key: kind == AppStatusKind.loading
+        ? const ValueKey('app-status-live-region')
+        : null,
     label: kind == AppStatusKind.loading ? message : null,
     liveRegion: kind == AppStatusKind.loading,
     container: true,
     excludeSemantics: kind == AppStatusKind.loading,
-    child: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 360),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (kind == AppStatusKind.loading)
-                CircularProgressIndicator(semanticsLabel: message)
-              else
-                Icon(_icon, color: _color(context), size: 32),
-              const SizedBox(height: 12),
-              Text(message, textAlign: TextAlign.center),
-              if (onAction != null && actionLabel != null)
-                TextButton(onPressed: onAction, child: Text(actionLabel!)),
-            ],
-          ),
+    child: _content(context),
+  );
+
+  Widget _content(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 360),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _indicator(context),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center),
+            if (onAction != null && actionLabel != null)
+              TextButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
         ),
       ),
     ),
   );
 
-  IconData get _icon => kind == AppStatusKind.error ? Icons.error_outline : Icons.inbox_outlined;
+  Widget _indicator(BuildContext context) => kind == AppStatusKind.loading
+      ? CircularProgressIndicator(semanticsLabel: message)
+      : Icon(_icon, color: _color(context), size: 32);
+
+  IconData get _icon =>
+      kind == AppStatusKind.error ? Icons.error_outline : Icons.inbox_outlined;
 
   Color _color(BuildContext context) => kind == AppStatusKind.error
       ? Theme.of(context).colorScheme.error

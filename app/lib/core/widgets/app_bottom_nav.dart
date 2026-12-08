@@ -23,27 +23,29 @@ class AppBottomNav extends StatelessWidget {
     final horizontalInset = MediaQuery.sizeOf(context).width < 360
         ? 0.0
         : AppSpacing.s16;
-    return Material(
-      color: AppColors.surface,
-      child: Container(
-        decoration: const BoxDecoration(border: Border(top: AppBorder.side)),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              horizontalInset,
-              AppSpacing.s8,
-              horizontalInset,
-              AppSpacing.s14,
-            ),
-            child: Row(
-              children: [for (final tab in AppTab.values) _item(tab, duration)],
-            ),
+    return _bar(duration, horizontalInset);
+  }
+
+  Widget _bar(Duration duration, double horizontalInset) => Material(
+    color: AppColors.surface,
+    child: Container(
+      decoration: const BoxDecoration(border: Border(top: AppBorder.side)),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalInset,
+            AppSpacing.s8,
+            horizontalInset,
+            AppSpacing.s14,
+          ),
+          child: Row(
+            children: [for (final tab in AppTab.values) _item(tab, duration)],
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 
   Widget _item(AppTab tab, Duration duration) {
     final selected = tab == current;
